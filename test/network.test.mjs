@@ -165,3 +165,46 @@ test('identical refs do not initiate dependency lookups', async () => {
   assert.equal(result.reports.length, 0)
   assert.equal(exitStatus(result), 0)
 })
+
+test('a 403 with zero remaining requests reports the reset time without auto-retrying', async () => {
+  const reset = Math.ceil(Date.now() / 1000) + 90
+  let tries = 0
+  const request = async () => {
+    tries++
+    return new Response('body-should-not-be-printed', {
+      status: 403,
+      headers: {
+        'X-RateLimit-Remaining': '0',
+        'X-RateLimit-Reset': String(reset),
+      },
+    })
+  }
+  await assert.rejects(
+    publicPR(p, request),
+    (e) =>
+      e.message.includes(new Date(reset * 1000).toISOString()) &&
+      e.message.includes('offline') &&
+      !e.message.includes('body-should-not-be-printed'),
+  )
+  assert.equal(tries, 1)
+})
+
+test('ordinary forbidden responses are distinct from a rate limit', async () => {
+  await assert.rejects(
+    publicPR(p, async () => new Response(null, { status: 403 })),
+    /HTTP 403/,
+  )
+})
+
+test('429 reports Retry-After when present and does not invent a deadline', async () => {
+  for (const [headers, message] of [
+    [{ 'Retry-After': '10' }, /Retry after/],
+    [{}, /Try again later/],
+    [{ 'Retry-After': 'invalid' }, /Try again later/],
+  ]) {
+    await assert.rejects(
+      publicPR(p, async () => new Response(null, { status: 429, headers })),
+      message,
+    )
+  }
+})

@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- Explain GitHub rate limits and show the retry time when GitHub supplies it. The offline example and local comparisons remain available.
+
 ## 0.1.0
 
 - Compare action metadata and reusable workflow interfaces against a downstream workflow.

@@ -1,6 +1,29 @@
 import { publicUrls } from './refs.mjs'
 import { LIMIT } from './yaml.mjs'
 
+// GitHub also uses 403 for ordinary permission errors. Do not guess a reset time.
+function limitMessage(res) {
+  const remaining = res.headers.get('x-ratelimit-remaining')
+  const after = res.headers.get('retry-after')
+  const reset = res.headers.get('x-ratelimit-reset')
+  if (res.status !== 429 && !(res.status === 403 && (remaining === '0' || after))) return null
+  const now = Date.now()
+  const retryTime = after && /^\d+$/.test(after) ? now + Number(after) * 1000 : Date.parse(after ?? '')
+  const resetTime = remaining === '0' && reset ? Number(reset) * 1000 : 0
+  const time = Math.max(retryTime || 0, resetTime || 0)
+  const suggestion =
+    Number.isFinite(time) && time > now && time - now <= 86400000
+      ? ' Retry after ' + new Date(time).toISOString() + '.'
+      : ' Try again later.'
+  return (
+    'GitHub rate limit reached. HTTP ' +
+    res.status +
+    '.' +
+    suggestion +
+    ' Local YAML comparisons still work offline.'
+  )
+}
+
 // The URLs are constructed here or in public-pr.mjs, never read verbatim from user input.
 export async function readPublic(url, ref, request = globalThis.fetch, limit = LIMIT) {
   if (!/^https:\/\/(?:raw\.githubusercontent\.com|api\.github\.com)\//.test(url))
@@ -22,7 +45,7 @@ export async function readPublic(url, ref, request = globalThis.fetch, limit = L
   }
   if (!res.ok) {
     await res.body?.cancel()
-    throw new Error('GitHub returned HTTP ' + res.status + ' at ' + ref + '.')
+    throw new Error(limitMessage(res) || 'GitHub returned HTTP ' + res.status + ' at ' + ref + '.')
   }
   if (Number(res.headers.get('content-length')) > limit) {
     await res.body?.cancel()

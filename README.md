@@ -83,6 +83,8 @@ GitHub [does not automatically enforce every action input marked required](https
 
 ## Scope and data handling
 
+If the PR lookup returns HTTP 403 or 429, check the [GitHub API limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). The anonymous allowance can be shared across a network. Wait for the reset or use **Local YAML** with two files. No account token is needed. A normal 403 can also mean the repository is inaccessible.
+
 - Local comparisons read the supplied YAML files. Public refs use `raw.githubusercontent.com`. Public PR mode also reads `api.github.com` without authentication. It fetches public PR metadata, changed workflows and declarations of matched upgrades. It never uploads your pasted files or executes the reviewed actions. Public lookups are subject to GitHub rate limits.
 - In local Git and workflow-pair modes, missing permission for a lookup is an incomplete result. `--online` or Action input `allow: '*'` enables lookups of all paired dependencies, including their repository names, paths and refs. Use a narrow allowlist in private projects. Reports include filenames, identifiers, secret **names** and lines. Input and secret values are omitted.
 - Only modified workflow files and matched remote ref changes are reviewed automatically. Added, deleted or renamed files, renamed jobs, local actions and Docker image changes fall outside that pairing. Compare local metadata directly if needed. Refs are resolved at review time. Prefer commit SHAs for repeatable results.

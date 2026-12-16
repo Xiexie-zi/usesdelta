@@ -55,6 +55,8 @@ node usesdelta.cjs pr --base origin/main --head HEAD --allow actions/checkout
 
 ## 哪些情况需要人工判断
 
+公开 PR 返回 HTTP 403 或 429 时，请检查 [GitHub API 限额](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)。同一网络的匿名请求可能共用额度。额度用完时可以等待恢复，也可以先用「本地 YAML」比较文件，无需填写账号令牌。普通的 403 也可能表示没有访问权限。
+
 - 工具只读声明，不运行第三方代码。上游只改内部实现时可能没有提示。[普通 Action 的必填声明](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax)也不总会让任务失败。仍需查看迁移说明并运行实际测试。
 - 本地比较不联网。公开版本向 GitHub 请求仓库路径和版本，公开 PR 模式还读取公开 PR 元数据和变更文件。工具不上传本地 YAML。报告会列出文件名、标识符、密钥名称和行号，不记录参数值或密钥值。对外分享前请核对名称。
 - 比较本地工作流或 Git 版本时，`--allow` 指定可查询的公开仓库。`--online` 和 Action 中的 `allow: '*'` 会查询全部匹配项，可能向 GitHub 发送私有依赖名称、路径和版本。建议按需放行。

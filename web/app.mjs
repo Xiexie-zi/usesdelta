@@ -273,6 +273,13 @@ function render() {
 }
 
 function userError(message) {
+  if (lang && message.startsWith('GitHub rate limit reached.')) {
+    const iso = /Retry after ([0-9T:.Z-]+Z)/.exec(message)?.[1]
+    const when = iso
+      ? '请在本地时间 ' + new Date(iso).toLocaleString('zh-CN', { hour12: false }) + ' 后重试。'
+      : '请稍后重试。'
+    return 'GitHub 暂时限制了请求。' + when + '离线示例和本地 YAML 对比仍可用。'
+  }
   const friendly = [
     [
       /^Specify one --uses/,

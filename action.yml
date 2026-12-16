@@ -1,0 +1,32 @@
+name: UsesDelta
+description: Compare GitHub Actions upgrades in a PR against the inputs and outputs used by the caller.
+inputs:
+  allow:
+    description: Comma-separated public owner/repository allowlist. Use '*' to allow all public lookups.
+    default: ''
+  base:
+    description: Base ref available in the local checkout. Defaults to the PR base SHA.
+  head:
+    description: Head ref available in the local checkout. Defaults to the PR head SHA.
+  fail-on:
+    description: 'Fail on impact or review, or set never for reporting. Incomplete checks always fail.'
+    default: impact
+outputs:
+  impact:
+    description: Number of directly affected interface changes
+  review:
+    description: Number of changes that need review
+  unused:
+    description: Number of changes with no matching direct reference
+  info:
+    description: Number of informational changes
+  compared:
+    description: Number of successfully compared upgrades
+  incomplete:
+    description: Number of incomplete checks
+runs:
+  using: node24
+  main: action.cjs
+branding:
+  icon: git-pull-request
+  color: blue

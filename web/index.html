@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>UsesDelta · GitHub Actions upgrade review</title>
+    <!--CSS-->
+    <!--NOTICES-->
+  </head>
+  <body>
+    <svg width="0" height="0" class="icons" aria-hidden="true">
+      <defs>
+        <symbol id="mark" viewBox="0 0 36 36">
+          <rect width="36" height="36" rx="10" fill="currentColor" />
+          <path
+            d="M10 10v11a5 5 0 0 0 5 5h10M10 17h6a5 5 0 0 0 5-5v-2"
+            stroke="#87f1cc"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <g fill="#fff">
+            <circle cx="10" cy="10" r="3" />
+            <circle cx="21" cy="10" r="3" />
+            <circle cx="25" cy="26" r="3" />
+          </g>
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></symbol>
+        <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+        <symbol id="copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="13" rx="2" />
+          <path d="M15 5V3H4v12h1" />
+        </symbol>
+        <symbol id="page" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h6M9 17h4" /></symbol>
+        <symbol id="device" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="13" rx="2" />
+          <path d="M9 21h6m-3-4v4" />
+        </symbol>
+        <symbol id="go" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10" /></symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <div class="logo">
+          <svg width="34" height="34" aria-hidden="true"><use href="#mark" /></svg>UsesDelta
+          <small>v__VERSION__</small>
+        </div>
+        <nav>
+          <button class="plain" type="button" data-i="help" id="open-help">How it works</button
+          ><button class="language" type="button" id="language">中文</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="hero">
+        <div>
+          <h1 data-i="hero">Review an Actions upgrade</h1>
+          <p data-i="sub">
+            Find the exact workflow lines affected by a change in an action or reusable workflow.
+          </p>
+        </div>
+        <div class="samples">
+          <label class="quiet" for="sample" data-i="sample">Try an example</label>
+          <select id="sample">
+            <option value="codecov">Codecov · v3 → v4</option>
+            <option value="reusable" data-i="reusable">Reusable workflow</option>
+            <option value="blank" data-i="blank">Start blank</option>
+            <option value="custom" disabled data-i="custom">Custom</option>
+          </select>
+        </div>
+      </div>
+      <div class="columns">
+        <section class="panel input">
+          <div class="modes" role="group" aria-label="Source">
+            <button type="button" data-mode="public" aria-pressed="true" data-i="github">GitHub refs</button>
+            <button type="button" data-mode="pr" aria-pressed="false" data-i="prTab">Public PR</button>
+            <button type="button" data-mode="local" aria-pressed="false" data-i="local">Local YAML</button>
+          </div>
+          <div id="pr" hidden>
+            <label for="pr-url" data-i="prLabel">GitHub pull request URL</label>
+            <input
+              type="text"
+              id="pr-url"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="https://github.com/owner/repo/pull/123"
+            />
+            <div class="pr-example">
+              <b data-i="caseTitle">Historical example</b>
+              <p data-i="caseBody"></p>
+              <button type="button" id="pick-pr" class="link" data-i="prTry">Use DDNet #7995</button>
+            </div>
+          </div>
+          <div id="manual">
+            <label for="target" id="target-title" data-i="path">Action or workflow path</label>
+            <input
+              type="text"
+              id="target"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="owner/repo[/path]"
+            />
+            <div id="public">
+              <div class="versions">
+                <div>
+                  <label for="from" data-i="from">From</label
+                  ><input type="text" id="from" spellcheck="false" placeholder="v1" />
+                </div>
+                <svg class="ico"><use href="#arrow" /></svg>
+                <div>
+                  <label for="to" data-i="to">To</label
+                  ><input type="text" id="to" spellcheck="false" placeholder="v2" />
+                </div>
+              </div>
+            </div>
+            <div id="local" hidden>
+              <div class="two">
+                <div>
+                  <div class="line">
+                    <label for="before" data-i="prior">Old file</label
+                    ><button type="button" class="link" data-pick="before" data-i="load">Open</button>
+                  </div>
+                  <textarea id="before" spellcheck="false" placeholder="action.yml"></textarea>
+                </div>
+                <div>
+                  <div class="line">
+                    <label for="after" data-i="next">New file</label
+                    ><button type="button" class="link" data-pick="after" data-i="load">Open</button>
+                  </div>
+                  <textarea id="after" spellcheck="false" placeholder="action.yml"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="line callabel">
+              <label for="caller"
+                ><span data-i="caller">Caller workflow</span>
+                <span class="quiet" data-i="optional">optional</span></label
+              >
+              <div class="row">
+                <button type="button" class="link" data-pick="caller" data-i="load">Open</button>
+                <button type="button" class="plain" id="clear" data-i="clear">Clear</button>
+              </div>
+            </div>
+            <input type="file" accept=".yaml,.yml,text/yaml" id="picker" hidden />
+            <div class="editor">
+              <pre id="gutter" aria-hidden="true">1</pre>
+              <textarea
+                id="caller"
+                spellcheck="false"
+                wrap="off"
+                data-p="paste"
+                placeholder="Paste or drop your workflow YAML"
+              ></textarea>
+            </div>
+          </div>
+          <div class="quiet privacy">
+            <svg class="ico"><use href="#device" /></svg><span id="privacy"></span>
+          </div>
+          <button type="button" id="compare" class="primary">
+            <span data-i="compare">Compare versions</span><svg class="ico"><use href="#arrow" /></svg>
+          </button>
+          <div id="error" role="alert" hidden></div>
+        </section>
+        <section class="panel result" aria-label="Results">
+          <div class="reportHead">
+            <div class="line">
+              <h2 data-i="results">Upgrade report</h2>
+              <div class="row actions">
+                <button id="copy" type="button">
+                  <svg class="ico"><use href="#copy" /></svg><span data-i="copy">Copy MD</span>
+                </button>
+                <button id="save" type="button">
+                  <svg class="ico"><use href="#download" /></svg>JSON
+                </button>
+              </div>
+            </div>
+            <div id="source" class="quiet"></div>
+            <div id="incomplete" role="alert" hidden></div>
+            <div id="feedback" role="status"></div>
+          </div>
+          <div id="placeholder" class="placeholder" hidden></div>
+          <div id="report">
+            <div id="counts" class="counts" role="group" aria-label="Report filters"></div>
+            <div class="viewline">
+              <strong id="filters"></strong><button type="button" class="link" id="view"></button>
+            </div>
+            <div id="findings"></div>
+            <div class="note" data-i="scope">
+              Metadata only. No jobs have run. A changed declaration is a review signal, not a guaranteed
+              failure.
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span>UsesDelta · MIT</span><span data-i="foot">No account, telemetry, or workflow upload.</span>
+      </footer>
+    </main>
+    <dialog id="help" aria-labelledby="help-title">
+      <div class="line">
+        <h2 id="help-title" data-i="help">How it works</h2>
+        <button type="button" id="close" class="plain" data-i="close">Close</button>
+      </div>
+      <h3 data-i="helpH1"></h3>
+      <p data-i="help1"></p>
+      <h3 data-i="helpH2"></h3>
+      <p data-i="help2"></p>
+      <h3 data-i="helpH3"></h3>
+      <p data-i="help3"></p>
+      <h3 data-i="helpH4"></h3>
+      <p data-i="help4"></p>
+    </dialog>
+    <!--JS-->
+  </body>
+</html>

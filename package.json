@@ -1,0 +1,46 @@
+{
+  "name": "usesdelta",
+  "version": "0.1.0",
+  "description": "Check GitHub Actions upgrades against the inputs and outputs your workflow uses.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xiexie-zi/usesdelta.git"
+  },
+  "homepage": "https://github.com/Xiexie-zi/usesdelta#readme",
+  "bugs": "https://github.com/Xiexie-zi/usesdelta/issues",
+  "keywords": [
+    "github-actions",
+    "reusable-workflows",
+    "breaking-changes",
+    "dependabot",
+    "cli"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "usesdelta": "dist/usesdelta.cjs"
+  },
+  "files": [
+    "dist/usesdelta.cjs",
+    "README.zh-CN.md",
+    "THIRD_PARTY.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "format": "prettier --write src scripts test web action.cjs package.json",
+    "lint": "prettier --check src scripts test web action.cjs package.json",
+    "test": "node --test",
+    "check": "npm run build && npm test",
+    "demo": "node dist/usesdelta.cjs demo",
+    "smoke:live": "node scripts/live.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
+    "yaml": "2.9.1"
+  }
+}

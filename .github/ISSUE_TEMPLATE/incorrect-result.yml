@@ -1,0 +1,28 @@
+name: Missed change or false positive
+description: Share a small example of a result you expected to be different.
+title: "[Detection] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a public PR link or a small invented example. Remove credentials, private workflow paths and real secret names before posting.
+  - type: input
+    id: version
+    attributes:
+      label: Version and entry point
+      placeholder: v0.1.0, browser / CLI / GitHub Action
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: How can we reproduce this?
+      description: Include both metadata versions and the affected caller if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened?
+    validations:
+      required: true

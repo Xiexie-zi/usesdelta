@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com https://api.github.com; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>UsesDelta · GitHub Actions upgrade review</title>
+    <style>:root {
+  color-scheme: light;
+  --ink: #17283c;
+  --muted: #586979;
+  --line: #dce3e9;
+  --green: #006956;
+  --pale: #f2f6f8;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font:
+    15px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: var(--ink);
+  background: #f4f7f9;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+pre {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 8px 12px;
+  transition: background 0.15s;
+}
+button:hover {
+  background: var(--pale);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.56;
+}
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #81c9bf;
+  outline-offset: 2px;
+}
+input,
+textarea,
+select {
+  background: #fff;
+  border: 1px solid #cbd5de;
+  border-radius: 8px;
+  min-width: 0;
+  width: 100%;
+  padding: 9px 11px;
+}
+input,
+textarea {
+  font: 14px/21px var(--mono);
+}
+textarea {
+  display: block;
+  resize: vertical;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #718190;
+}
+label {
+  font-size: 13px;
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+p,
+.quiet,
+.note,
+footer {
+  color: var(--muted);
+}
+.quiet,
+.note,
+footer {
+  font-size: 13px;
+  font-weight: 400;
+}
+h1 {
+  font-size: clamp(25px, 2.5vw, 34px);
+  line-height: 1.24;
+  letter-spacing: -0.036em;
+  font-weight: 680;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.025em;
+}
+h3 {
+  font-size: 15px;
+  margin: 20px 0 5px;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.wrap {
+  max-width: 1216px;
+  margin: auto;
+  padding-inline: 36px;
+}
+.bar,
+.line,
+.row,
+.logo,
+.hero,
+.viewline,
+nav,
+footer,
+.privacy {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.bar,
+.hero,
+.line,
+.viewline,
+footer {
+  justify-content: space-between;
+}
+.bar {
+  min-height: 70px;
+}
+.logo {
+  font-weight: 730;
+  font-size: 22px;
+  letter-spacing: -0.055em;
+}
+.logo small {
+  font: 12px var(--mono);
+  letter-spacing: 0;
+  color: var(--muted);
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: var(--pale);
+}
+.ico {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.icons {
+  position: absolute;
+}
+.link,
+.plain {
+  border: none;
+  color: var(--muted);
+  padding: 5px 4px;
+}
+.link {
+  color: var(--green);
+  font-weight: 650;
+}
+.language {
+  min-width: 52px;
+}
+.hero {
+  margin: 30px 0 24px;
+  align-items: flex-end;
+  gap: 24px;
+}
+.hero p {
+  margin-top: 7px;
+}
+.samples {
+  min-width: 208px;
+}
+.samples select {
+  font-size: 14px;
+  font-weight: 550;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 22px;
+  align-items: start;
+}
+.panel {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 2px 6px #12344a04;
+}
+.input {
+  padding: 22px;
+}
+.modes,
+.two,
+.versions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.modes {
+  grid-template-columns: repeat(3, 1fr);
+  background: #edf2f5;
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 20px;
+  gap: 4px;
+}
+.modes button {
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  padding: 9px 4px;
+}
+.pr-example {
+  margin-block: 20px;
+  background: #f2f7f9;
+  border-radius: 9px;
+  padding: 16px;
+  font-size: 14px;
+}
+.pr-example p {
+  margin-block: 6px;
+}
+.pr-example button {
+  background: transparent;
+  padding-left: 0;
+}
+#incomplete:not([hidden]) {
+  margin-top: 12px;
+  background: #fff4db;
+  color: #734500;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pr-target {
+  display: inline-block;
+  font: 12px/18px var(--mono);
+  color: var(--muted);
+  margin-bottom: 8px;
+  text-decoration: none;
+}
+.pr-target:hover {
+  text-decoration: underline;
+  color: var(--green);
+}
+a.site {
+  display: inline-block;
+  text-decoration: none;
+}
+.modes button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 4px #12203920;
+  color: var(--ink);
+}
+.two,
+.versions {
+  margin-top: 15px;
+  align-items: end;
+}
+.versions {
+  grid-template-columns: 1fr 16px 1fr;
+}
+.versions svg {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.two textarea {
+  font-size: 12px;
+  line-height: 18px;
+  height: 117px;
+  resize: vertical;
+}
+.two > div,
+.versions > div {
+  min-width: 0;
+}
+.line label {
+  margin: 0;
+}
+.callabel {
+  margin: 15px 0 6px;
+  flex-wrap: wrap;
+}
+.callabel .quiet {
+  font-size: 12px;
+  margin-left: 4px;
+}
+.input .row {
+  gap: 6px;
+}
+.editor {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid #cad6de;
+  background: #f8fafc;
+  border-radius: 9px;
+}
+.editor pre,
+#caller {
+  font: 13px/20px var(--mono);
+  padding: 11px 10px;
+  border: none;
+  white-space: pre;
+  tab-size: 2;
+}
+.editor pre {
+  color: #708194;
+  overflow: hidden;
+  text-align: right;
+  min-width: 38px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  height: 246px;
+  user-select: none;
+}
+#caller {
+  height: 246px;
+  min-height: 100px;
+  resize: vertical;
+  color: #20374e;
+  background: transparent;
+  overflow: auto;
+  outline: none;
+}
+.editor:focus-within {
+  box-shadow: 0 0 0 3px #81c9bf;
+}
+.privacy {
+  gap: 8px;
+  align-items: flex-start;
+  margin: 13px 0 16px;
+  font-size: 12px;
+}
+.privacy svg {
+  margin-top: 1px;
+}
+.primary {
+  width: 100%;
+  font-size: 15px;
+  padding: 12px;
+  background: var(--green);
+  border: 0;
+  color: white;
+  font-weight: 600;
+}
+.primary:hover {
+  background: #005947;
+}
+#error {
+  margin-top: 12px;
+  color: #972d23;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.reportHead {
+  padding: 22px 24px 18px;
+}
+.reportHead .line {
+  flex-wrap: wrap;
+}
+.actions {
+  gap: 6px;
+}
+.actions button {
+  font-size: 12px;
+  padding: 7px 9px;
+}
+#source {
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+#feedback:not(:empty) {
+  color: var(--green);
+  font-size: 13px;
+  padding-top: 8px;
+}
+.counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.counts button {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 0;
+  background: #fafbfd;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  font-size: 12px;
+  color: #425266;
+}
+.counts button:first-child {
+  border: 0;
+}
+.counts button:hover {
+  background: var(--pale);
+}
+.counts button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px var(--tone);
+  background: var(--tint);
+}
+.counts strong {
+  font-size: 25px;
+  color: var(--tone);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.impact {
+  --tone: #ad3824;
+  --tint: #fff1ec;
+}
+.review {
+  --tone: #885600;
+  --tint: #fff6d9;
+}
+.info {
+  --tone: #305eb1;
+  --tint: #eef4ff;
+}
+.unused {
+  --tone: #526577;
+  --tint: #eaf0f4;
+}
+.viewline {
+  padding: 19px 24px 10px;
+  font-size: 14px;
+}
+.viewline strong {
+  font-weight: 600;
+}
+.finding {
+  padding: 16px 0;
+  margin: 0 24px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.finding .line {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.finding p {
+  font-size: 14px;
+  margin: 6px 0 8px;
+}
+.finding b {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--tone);
+}
+.finding code {
+  font: 600 15px/1.4 var(--mono);
+  letter-spacing: -0.026em;
+}
+.chip {
+  background: var(--tint);
+  color: var(--tone);
+  font-size: 12px;
+  line-height: 20px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.site {
+  border: none;
+  padding: 3px 6px;
+  color: #315c7b;
+  background: #f0f5f9;
+  font: 12px/18px var(--mono);
+  border-radius: 5px;
+  margin: 0 6px 4px 0;
+  word-break: break-all;
+  text-align: left;
+}
+.site:hover {
+  background: #deedf8;
+}
+.note {
+  padding: 16px 24px;
+  background: #f9fbfc;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 16px 16px;
+  font-size: 12px;
+}
+.placeholder,
+.empty {
+  margin: 0 24px 24px;
+  color: var(--muted);
+  padding: 26px 18px;
+  border-radius: 10px;
+  background: var(--pale);
+  font-size: 14px;
+}
+.empty {
+  color: var(--green);
+  background: #ecf8f3;
+}
+footer {
+  padding: 22px 0 32px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+dialog {
+  width: min(560px, 92%);
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  max-height: 88vh;
+}
+dialog::backdrop {
+  background: #0b203555;
+}
+dialog p {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .wrap {
+    padding-inline: 22px;
+  }
+  .columns {
+    gap: 14px;
+  }
+  .counts button {
+    padding: 10px 7px;
+  }
+  .input {
+    padding: 16px;
+  }
+  .reportHead {
+    padding: 18px;
+  }
+  .counts,
+  .finding {
+    margin-inline: 18px;
+  }
+  .viewline,
+  .note {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 820px) {
+  .wrap {
+    max-width: 680px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px 0 16px;
+  }
+  .samples {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .samples select {
+    width: auto;
+  }
+  .samples label {
+    margin: 0;
+  }
+  .counts button {
+    padding: 12px;
+  }
+  .bar {
+    min-height: 62px;
+  }
+  .editor pre,
+  #caller {
+    height: 186px;
+  }
+}
+@media (max-width: 500px) {
+  .wrap {
+    padding-inline: 13px;
+  }
+  .logo {
+    font-size: 19px;
+    gap: 7px;
+  }
+  .logo small {
+    display: none;
+  }
+  .bar,
+  nav {
+    gap: 5px;
+  }
+  .bar button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .input {
+    padding: 14px;
+  }
+  .counts,
+  .finding {
+    margin-inline: 14px;
+  }
+  .counts button {
+    padding: 10px 6px;
+    font-size: 11px;
+  }
+  .counts strong {
+    font-size: 22px;
+  }
+  .reportHead,
+  .viewline,
+  .note {
+    padding-inline: 14px;
+  }
+  .two {
+    grid-template-columns: 1fr;
+  }
+  .callabel {
+    gap: 3px;
+  }
+  .reportHead h2 {
+    font-size: 17px;
+  }
+  .actions button {
+    padding: 6px;
+  }
+  .samples select {
+    font-size: 13px;
+  }
+  .finding code {
+    font-size: 14px;
+  }
+  .versions {
+    gap: 8px;
+  }
+  .panel {
+    border-radius: 12px;
+  }
+  .finding p {
+    font-size: 13px;
+  }
+  .link {
+    font-size: 13px;
+  }
+}
+</style>
+    <!--
+MIT License
+
+Copyright (c) 2026 UsesDelta contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+# Dependencies included in the standalone builds
+
+The CLI and browser page bundle yaml (ISC).
+
+Copyright Eemeli Aro <eemeli@gmail.com>
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+-->
+  </head>
+  <body>
+    <svg width="0" height="0" class="icons" aria-hidden="true">
+      <defs>
+        <symbol id="mark" viewBox="0 0 36 36">
+          <rect width="36" height="36" rx="10" fill="currentColor" />
+          <path
+            d="M10 10v11a5 5 0 0 0 5 5h10M10 17h6a5 5 0 0 0 5-5v-2"
+            stroke="#87f1cc"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <g fill="#fff">
+            <circle cx="10" cy="10" r="3" />
+            <circle cx="21" cy="10" r="3" />
+            <circle cx="25" cy="26" r="3" />
+          </g>
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></symbol>
+        <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+        <symbol id="copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="12" height="13" rx="2" />
+          <path d="M15 5V3H4v12h1" />
+        </symbol>
+        <symbol id="page" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h6M9 17h4" /></symbol>
+        <symbol id="device" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="13" rx="2" />
+          <path d="M9 21h6m-3-4v4" />
+        </symbol>
+        <symbol id="go" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10" /></symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <div class="logo">
+          <svg width="34" height="34" aria-hidden="true"><use href="#mark" /></svg>UsesDelta
+          <small>v0.1.0</small>
+        </div>
+        <nav>
+          <button class="plain" type="button" data-i="help" id="open-help">How it works</button
+          ><button class="language" type="button" id="language">中文</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="hero">
+        <div>
+          <h1 data-i="hero">Review an Actions upgrade</h1>
+          <p data-i="sub">
+            Find the exact workflow lines affected by a change in an action or reusable workflow.
+          </p>
+        </div>
+        <div class="samples">
+          <label class="quiet" for="sample" data-i="sample">Try an example</label>
+          <select id="sample">
+            <option value="codecov">Codecov · v3 → v4</option>
+            <option value="reusable" data-i="reusable">Reusable workflow</option>
+            <option value="blank" data-i="blank">Start blank</option>
+            <option value="custom" disabled data-i="custom">Custom</option>
+          </select>
+        </div>
+      </div>
+      <div class="columns">
+        <section class="panel input">
+          <div class="modes" role="group" aria-label="Source">
+            <button type="button" data-mode="public" aria-pressed="true" data-i="github">GitHub refs</button>
+            <button type="button" data-mode="pr" aria-pressed="false" data-i="prTab">Public PR</button>
+            <button type="button" data-mode="local" aria-pressed="false" data-i="local">Local YAML</button>
+          </div>
+          <div id="pr" hidden>
+            <label for="pr-url" data-i="prLabel">GitHub pull request URL</label>
+            <input
+              type="text"
+              id="pr-url"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="https://github.com/owner/repo/pull/123"
+            />
+            <div class="pr-example">
+              <b data-i="caseTitle">Historical example</b>
+              <p data-i="caseBody"></p>
+              <button type="button" id="pick-pr" class="link" data-i="prTry">Use DDNet #7995</button>
+            </div>
+          </div>
+          <div id="manual">
+            <label for="target" id="target-title" data-i="path">Action or workflow path</label>
+            <input
+              type="text"
+              id="target"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="owner/repo[/path]"
+            />
+            <div id="public">
+              <div class="versions">
+                <div>
+                  <label for="from" data-i="from">From</label
+                  ><input type="text" id="from" spellcheck="false" placeholder="v1" />
+                </div>
+                <svg class="ico"><use href="#arrow" /></svg>
+                <div>
+                  <label for="to" data-i="to">To</label
+                  ><input type="text" id="to" spellcheck="false" placeholder="v2" />
+                </div>
+              </div>
+            </div>
+            <div id="local" hidden>
+              <div class="two">
+                <div>
+                  <div class="line">
+                    <label for="before" data-i="prior">Old file</label
+                    ><button type="button" class="link" data-pick="before" data-i="load">Open</button>
+                  </div>
+                  <textarea id="before" spellcheck="false" placeholder="action.yml"></textarea>
+                </div>
+                <div>
+                  <div class="line">
+                    <label for="after" data-i="next">New file</label
+                    ><button type="button" class="link" data-pick="after" data-i="load">Open</button>
+                  </div>
+                  <textarea id="after" spellcheck="false" placeholder="action.yml"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="line callabel">
+              <label for="caller"
+                ><span data-i="caller">Caller workflow</span>
+                <span class="quiet" data-i="optional">optional</span></label
+              >
+              <div class="row">
+                <button type="button" class="link" data-pick="caller" data-i="load">Open</button>
+                <button type="button" class="plain" id="clear" data-i="clear">Clear</button>
+              </div>
+            </div>
+            <input type="file" accept=".yaml,.yml,text/yaml" id="picker" hidden />
+            <div class="editor">
+              <pre id="gutter" aria-hidden="true">1</pre>
+              <textarea
+                id="caller"
+                spellcheck="false"
+                wrap="off"
+                data-p="paste"
+                placeholder="Paste or drop your workflow YAML"
+              ></textarea>
+            </div>
+          </div>
+          <div class="quiet privacy">
+            <svg class="ico"><use href="#device" /></svg><span id="privacy"></span>
+          </div>
+          <button type="button" id="compare" class="primary">
+            <span data-i="compare">Compare versions</span><svg class="ico"><use href="#arrow" /></svg>
+          </button>
+          <div id="error" role="alert" hidden></div>
+        </section>
+        <section class="panel result" aria-label="Results">
+          <div class="reportHead">
+            <div class="line">
+              <h2 data-i="results">Upgrade report</h2>
+              <div class="row actions">
+                <button id="copy" type="button">
+                  <svg class="ico"><use href="#copy" /></svg><span data-i="copy">Copy MD</span>
+                </button>
+                <button id="save" type="button">
+                  <svg class="ico"><use href="#download" /></svg>JSON
+                </button>
+              </div>
+            </div>
+            <div id="source" class="quiet"></div>
+            <div id="incomplete" role="alert" hidden></div>
+            <div id="feedback" role="status"></div>
+          </div>
+          <div id="placeholder" class="placeholder" hidden></div>
+          <div id="report">
+            <div id="counts" class="counts" role="group" aria-label="Report filters"></div>
+            <div class="viewline">
+              <strong id="filters"></strong><button type="button" class="link" id="view"></button>
+            </div>
+            <div id="findings"></div>
+            <div class="note" data-i="scope">
+              Metadata only. No jobs have run. A changed declaration is a review signal, not a guaranteed
+              failure.
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span>UsesDelta · MIT</span><span data-i="foot">No account, telemetry, or workflow upload.</span>
+      </footer>
+    </main>
+    <dialog id="help" aria-labelledby="help-title">
+      <div class="line">
+        <h2 id="help-title" data-i="help">How it works</h2>
+        <button type="button" id="close" class="plain" data-i="close">Close</button>
+      </div>
+      <h3 data-i="helpH1"></h3>
+      <p data-i="help1"></p>
+      <h3 data-i="helpH2"></h3>
+      <p data-i="help2"></p>
+      <h3 data-i="helpH3"></h3>
+      <p data-i="help3"></p>
+      <h3 data-i="helpH4"></h3>
+      <p data-i="help4"></p>
+    </dialog>
+    <script>(()=>{var St=Symbol.for("yaml.alias"),vt=Symbol.for("yaml.document"),Z=Symbol.for("yaml.map"),fs=Symbol.for("yaml.pair"),W=Symbol.for("yaml.scalar"),pe=Symbol.for("yaml.seq"),V=Symbol.for("yaml.node.type"),Q=s=>!!s&&typeof s=="object"&&s[V]===St,oe=s=>!!s&&typeof s=="object"&&s[V]===vt,_=s=>!!s&&typeof s=="object"&&s[V]===Z,L=s=>!!s&&typeof s=="object"&&s[V]===fs,N=s=>!!s&&typeof s=="object"&&s[V]===W,R=s=>!!s&&typeof s=="object"&&s[V]===pe;function C(s){if(s&&typeof s=="object")switch(s[V]){case Z:case pe:return!0}return!1}function T(s){if(s&&typeof s=="object")switch(s[V]){case St:case Z:case W:case pe:return!0}return!1}var Nt=s=>(N(s)||C(s))&&!!s.anchor;var J=Symbol("break visit"),tn=Symbol("skip children"),ae=Symbol("remove node");function z(s,e){let t=sn(e);oe(s)?$e(null,s.contents,t,Object.freeze([s]))===ae&&(s.contents=null):$e(null,s,t,Object.freeze([]))}z.BREAK=J;z.SKIP=tn;z.REMOVE=ae;function $e(s,e,t,n){let i=nn(s,e,t,n);if(T(i)||L(i))return rn(s,n,i),$e(s,i,t,n);if(typeof i!="symbol"){if(C(e)){n=Object.freeze(n.concat(e));for(let r=0;r<e.items.length;++r){let o=$e(r,e.items[r],t,n);if(typeof o=="number")r=o-1;else{if(o===J)return J;o===ae&&(e.items.splice(r,1),r-=1)}}}else if(L(e)){n=Object.freeze(n.concat(e));let r=$e("key",e.key,t,n);if(r===J)return J;r===ae&&(e.key=null);let o=$e("value",e.value,t,n);if(o===J)return J;o===ae&&(e.value=null)}}return i}async function At(s,e){let t=sn(e);oe(s)?await je(null,s.contents,t,Object.freeze([s]))===ae&&(s.contents=null):await je(null,s,t,Object.freeze([]))}At.BREAK=J;At.SKIP=tn;At.REMOVE=ae;async function je(s,e,t,n){let i=await nn(s,e,t,n);if(T(i)||L(i))return rn(s,n,i),je(s,i,t,n);if(typeof i!="symbol"){if(C(e)){n=Object.freeze(n.concat(e));for(let r=0;r<e.items.length;++r){let o=await je(r,e.items[r],t,n);if(typeof o=="number")r=o-1;else{if(o===J)return J;o===ae&&(e.items.splice(r,1),r-=1)}}}else if(L(e)){n=Object.freeze(n.concat(e));let r=await je("key",e.key,t,n);if(r===J)return J;r===ae&&(e.key=null);let o=await je("value",e.value,t,n);if(o===J)return J;o===ae&&(e.value=null)}}return i}function sn(s){return typeof s=="object"&&(s.Collection||s.Node||s.Value)?Object.assign({Alias:s.Node,Map:s.Node,Scalar:s.Node,Seq:s.Node},s.Value&&{Map:s.Value,Scalar:s.Value,Seq:s.Value},s.Collection&&{Map:s.Collection,Seq:s.Collection},s):s}function nn(s,e,t,n){if(typeof t=="function")return t(s,e,n);if(_(e))return t.Map?.(s,e,n);if(R(e))return t.Seq?.(s,e,n);if(L(e))return t.Pair?.(s,e,n);if(N(e))return t.Scalar?.(s,e,n);if(Q(e))return t.Alias?.(s,e,n)}function rn(s,e,t){let n=e[e.length-1];if(C(n))n.items[s]=t;else if(L(n))s==="key"?n.key=t:n.value=t;else if(oe(n))n.contents=t;else{let i=Q(n)?"alias":"scalar";throw new Error(`Cannot replace node with ${i} parent`)}}var pi={"!":"%21",",":"%2C","[":"%5B","]":"%5D","{":"%7B","}":"%7D"},hi=s=>s.replace(/[!,[\]{}]/g,e=>pi[e]),le=class s{constructor(e,t){this.docStart=null,this.docEnd=!1,this.yaml=Object.assign({},s.defaultYaml,e),this.tags=Object.assign({},s.defaultTags,t)}clone(){let e=new s(this.yaml,this.tags);return e.docStart=this.docStart,e}atDocument(){let e=new s(this.yaml,this.tags);switch(this.yaml.version){case"1.1":this.atNextDocument=!0;break;case"1.2":this.atNextDocument=!1,this.yaml={explicit:s.defaultYaml.explicit,version:"1.2"},this.tags=Object.assign({},s.defaultTags);break}return e}add(e,t){this.atNextDocument&&(this.yaml={explicit:s.defaultYaml.explicit,version:"1.1"},this.tags=Object.assign({},s.defaultTags),this.atNextDocument=!1);let n=e.trim().split(/[ \t]+/),i=n.shift();switch(i){case"%TAG":{if(n.length!==2&&(t(0,"%TAG directive should contain exactly two parts"),n.length<2))return!1;let[r,o]=n;return this.tags[r]=o,!0}case"%YAML":{if(this.yaml.explicit=!0,n.length!==1)return t(0,"%YAML directive should contain exactly one part"),!1;let[r]=n;if(r==="1.1"||r==="1.2")return this.yaml.version=r,!0;{let o=/^\d+\.\d+$/.test(r);return t(6,`Unsupported YAML version ${r}`,o),!1}}default:return t(0,`Unknown directive ${i}`,!0),!1}}tagName(e,t){if(e==="!")return"!";if(e[0]!=="!")return t(`Not a valid tag: ${e}`),null;if(e[1]==="<"){let o=e.slice(2,-1);return o==="!"||o==="!!"?(t(`Verbatim tags aren't resolved, so ${e} is invalid.`),null):(e[e.length-1]!==">"&&t("Verbatim tags must end with a >"),o)}let[,n,i]=e.match(/^(.*!)([^!]*)$/s);i||t(`The ${e} tag has no suffix`);let r=this.tags[n];if(r)try{return r+decodeURIComponent(i)}catch(o){return t(String(o)),null}return n==="!"?e:(t(`Could not resolve tag: ${e}`),null)}tagString(e){for(let[t,n]of Object.entries(this.tags))if(e.startsWith(n))return t+hi(e.substring(n.length));return e[0]==="!"?e:`!<${e}>`}toString(e){let t=this.yaml.explicit?[`%YAML ${this.yaml.version||"1.2"}`]:[],n=Object.entries(this.tags),i;if(e&&n.length>0&&T(e.contents)){let r={};z(e.contents,(o,a)=>{T(a)&&a.tag&&(r[a.tag]=!0)}),i=Object.keys(r)}else i=[];for(let[r,o]of n)r==="!!"&&o==="tag:yaml.org,2002:"||(!e||i.some(a=>a.startsWith(o)))&&t.push(`%TAG ${r} ${o}`);return t.join(`
+`)}};le.defaultYaml={explicit:!1,version:"1.2"};le.defaultTags={"!!":"tag:yaml.org,2002:"};function Et(s){if(/[\x00-\x19\s,[\]{}]/.test(s)){let t=`Anchor must not contain whitespace or control characters: ${JSON.stringify(s)}`;throw new Error(t)}return!0}function us(s){let e=new Set;return z(s,{Value(t,n){n.anchor&&e.add(n.anchor)}}),e}function ps(s,e){for(let t=1;;++t){let n=`${s}${t}`;if(!e.has(n))return n}}function on(s,e){let t=[],n=new Map,i=null;return{onAnchor:r=>{t.push(r),i??(i=us(s));let o=ps(e,i);return i.add(o),o},setAnchors:()=>{for(let r of t){let o=n.get(r);if(typeof o=="object"&&o.anchor&&(N(o.node)||C(o.node)))o.node.anchor=o.anchor;else{let a=new Error("Failed to resolve repeated object (this should not happen)");throw a.source=r,a}}},sourceObjects:n}}function be(s,e,t,n){if(n&&typeof n=="object")if(Array.isArray(n))for(let i=0,r=n.length;i<r;++i){let o=n[i],a=be(s,n,String(i),o);a===void 0?delete n[i]:a!==o&&(n[i]=a)}else if(n instanceof Map)for(let i of Array.from(n.keys())){let r=n.get(i),o=be(s,n,i,r);o===void 0?n.delete(i):o!==r&&n.set(i,o)}else if(n instanceof Set)for(let i of Array.from(n)){let r=be(s,n,i,i);r===void 0?n.delete(i):r!==i&&(n.delete(i),n.add(r))}else for(let[i,r]of Object.entries(n)){let o=be(s,n,i,r);o===void 0?delete n[i]:o!==r&&(n[i]=o)}return s.call(e,t,n)}function q(s,e,t){if(Array.isArray(s))return s.map((n,i)=>q(n,String(i),t));if(s&&typeof s.toJSON=="function"){if(!t||!Nt(s))return s.toJSON(e,t);let n={aliasCount:0,count:1,res:void 0};t.anchors.set(s,n),t.onCreate=r=>{n.res=r,delete t.onCreate};let i=s.toJSON(e,t);return t.onCreate&&t.onCreate(i),i}return typeof s=="bigint"&&!t?.keep?Number(s):s}var ke=class{constructor(e){Object.defineProperty(this,V,{value:e})}clone(){let e=Object.create(Object.getPrototypeOf(this),Object.getOwnPropertyDescriptors(this));return this.range&&(e.range=this.range.slice()),e}toJS(e,{mapAsMap:t,maxAliasCount:n,onAnchor:i,reviver:r}={}){if(!oe(e))throw new TypeError("A document argument is required");let o={anchors:new Map,doc:e,keep:!0,mapAsMap:t===!0,mapKeyWarned:!1,maxAliasCount:typeof n=="number"?n:100},a=q(this,"",o);if(typeof i=="function")for(let{count:l,res:c}of o.anchors.values())i(c,l);return typeof r=="function"?be(r,{"":a},"",a):a}};var he=class extends ke{constructor(e){super(St),this.source=e,Object.defineProperty(this,"tag",{set(){throw new Error("Alias nodes cannot have tags")}})}resolve(e,t){if(t?.maxAliasCount===0)throw new ReferenceError("Alias resolution is disabled");let n;t?.aliasResolveCache?n=t.aliasResolveCache:(n=[],z(e,{Node:(r,o)=>{(Q(o)||Nt(o))&&n.push(o)}}),t&&(t.aliasResolveCache=n));let i;for(let r of n){if(r===this)break;r.anchor===this.source&&(i=r)}if(i&&t){let{anchors:r,doc:o,maxAliasCount:a}=t,l=r.get(i);if(l||(q(i,null,t),l=r.get(i)),l?.res===void 0){let c="This should not happen: Alias anchor was not resolved?";throw new ReferenceError(c)}if(a>=0&&(l.count+=1,l.aliasCount===0&&(l.aliasCount=Ot(o,i,r)),l.count*l.aliasCount>a)){let c="Excessive alias count indicates a resource exhaustion attack";throw new ReferenceError(c)}}return i}toJSON(e,t){if(!t)return{source:this.source};let n=this.resolve(t.doc,t);if(!n){let i=`Unresolved alias (the anchor must be set before the alias): ${this.source}`;throw new ReferenceError(i)}return t.anchors.get(n).res}toString(e,t,n){let i=`*${this.source}`;if(e){if(Et(this.source),e.options.verifyAliasOrder&&!e.anchors.has(this.source)){let r=`Unresolved alias (the anchor must be set before the alias): ${this.source}`;throw new Error(r)}if(e.implicitKey)return`${i} `}return i}};function Ot(s,e,t){if(Q(e)){let n=e.resolve(s),i=t&&n&&t.get(n);return i?i.count*i.aliasCount:0}else if(C(e)){let n=0;for(let i of e.items){let r=Ot(s,i,t);r>n&&(n=r)}return n}else if(L(e)){let n=Ot(s,e.key,t),i=Ot(s,e.value,t);return Math.max(n,i)}return 1}var Lt=s=>!s||typeof s!="function"&&typeof s!="object",k=class extends ke{constructor(e){super(W),this.value=e}toJSON(e,t){return t?.keep?this.value:q(this.value,e,t)}toString(){return String(this.value)}};k.BLOCK_FOLDED="BLOCK_FOLDED";k.BLOCK_LITERAL="BLOCK_LITERAL";k.PLAIN="PLAIN";k.QUOTE_DOUBLE="QUOTE_DOUBLE";k.QUOTE_SINGLE="QUOTE_SINGLE";var di="tag:yaml.org,2002:";function mi(s,e,t){if(e){let n=t.filter(r=>r.tag===e),i=n.find(r=>!r.format)??n[0];if(!i)throw new Error(`Tag ${e} not found`);return i}return t.find(n=>n.identify?.(s)&&!n.format)}function de(s,e,t){if(oe(s)&&(s=s.contents),T(s))return s;if(L(s)){let u=t.schema[Z].createNode?.(t.schema,null,t);return u.items.push(s),u}(s instanceof String||s instanceof Number||s instanceof Boolean||typeof BigInt<"u"&&s instanceof BigInt)&&(s=s.valueOf());let{aliasDuplicateObjects:n,onAnchor:i,onTagObj:r,schema:o,sourceObjects:a}=t,l;if(n&&s&&typeof s=="object"){if(l=a.get(s),l)return l.anchor??(l.anchor=i(s)),new he(l.anchor);l={anchor:null,node:null},a.set(s,l)}e?.startsWith("!!")&&(e=di+e.slice(2));let c=mi(s,e,o.tags);if(!c){if(s&&typeof s.toJSON=="function"&&(s=s.toJSON()),!s||typeof s!="object"){let u=new k(s);return l&&(l.node=u),u}c=s instanceof Map?o[Z]:Symbol.iterator in Object(s)?o[pe]:o[Z]}r&&(r(c),delete t.onTagObj);let p=c?.createNode?c.createNode(t.schema,s,t):typeof c?.nodeClass?.from=="function"?c.nodeClass.from(t.schema,s,t):new k(s);return e?p.tag=e:c.default||(p.tag=c.tag),l&&(l.node=p),p}function tt(s,e,t){let n=t;for(let i=e.length-1;i>=0;--i){let r=e[i];if(typeof r=="number"&&Number.isInteger(r)&&r>=0){let o=[];o[r]=n,n=o}else n=new Map([[r,n]])}return de(n,void 0,{aliasDuplicateObjects:!1,keepUndefined:!1,onAnchor:()=>{throw new Error("This should not happen, please report a bug.")},schema:s,sourceObjects:new Map})}var Be=s=>s==null||typeof s=="object"&&!!s[Symbol.iterator]().next().done,De=class extends ke{constructor(e,t){super(e),Object.defineProperty(this,"schema",{value:t,configurable:!0,enumerable:!1,writable:!0})}clone(e){let t=Object.create(Object.getPrototypeOf(this),Object.getOwnPropertyDescriptors(this));return e&&(t.schema=e),t.items=t.items.map(n=>T(n)||L(n)?n.clone(e):n),this.range&&(t.range=this.range.slice()),t}addIn(e,t){if(Be(e))this.add(t);else{let[n,...i]=e,r=this.get(n,!0);if(C(r))r.addIn(i,t);else if(r===void 0&&this.schema)this.set(n,tt(this.schema,i,t));else throw new Error(`Expected YAML collection at ${n}. Remaining path: ${i}`)}}deleteIn(e){let[t,...n]=e;if(n.length===0)return this.delete(t);let i=this.get(t,!0);if(C(i))return i.deleteIn(n);throw new Error(`Expected YAML collection at ${t}. Remaining path: ${n}`)}getIn(e,t){let[n,...i]=e,r=this.get(n,!0);return i.length===0?!t&&N(r)?r.value:r:C(r)?r.getIn(i,t):void 0}hasAllNullValues(e){return this.items.every(t=>{if(!L(t))return!1;let n=t.value;return n==null||e&&N(n)&&n.value==null&&!n.commentBefore&&!n.comment&&!n.tag})}hasIn(e){let[t,...n]=e;if(n.length===0)return this.has(t);let i=this.get(t,!0);return C(i)?i.hasIn(n):!1}setIn(e,t){let[n,...i]=e;if(i.length===0)this.set(n,t);else{let r=this.get(n,!0);if(C(r))r.setIn(i,t);else if(r===void 0&&this.schema)this.set(n,tt(this.schema,i,t));else throw new Error(`Expected YAML collection at ${n}. Remaining path: ${i}`)}}};var an=s=>s.replace(/^(?!$)(?: $)?/gm,"#");function X(s,e){return/^\n+$/.test(s)?s.substring(1):e?s.replace(/^(?! *$)/gm,e):s}var ce=(s,e,t)=>s.endsWith(`
+`)?X(t,e):t.includes(`
+`)?`
+`+X(t,e):(s.endsWith(" ")?"":" ")+t;var hs="flow",Tt="block",st="quoted";function nt(s,e,t="flow",{indentAtStart:n,lineWidth:i=80,minContentWidth:r=20,onFold:o,onOverflow:a}={}){if(!i||i<0)return s;i<r&&(r=0);let l=Math.max(1+r,1+i-e.length);if(s.length<=l)return s;let c=[],p={},u=i-e.length;typeof n=="number"&&(n>i-Math.max(2,r)?c.push(0):u=i-n);let f,d,g=!1,h=-1,m=-1,b=-1;t===Tt&&(h=ln(s,h,e.length),h!==-1&&(u=h+l));for(let S;S=s[h+=1];){if(t===st&&S==="\\"){switch(m=h,s[h+1]){case"x":h+=3;break;case"u":h+=5;break;case"U":h+=9;break;default:h+=1}b=h}if(S===`
+`)t===Tt&&(h=ln(s,h,e.length)),u=h+e.length+l,f=void 0;else{if(S===" "&&d&&d!==" "&&d!==`
+`&&d!=="	"){let A=s[h+1];A&&A!==" "&&A!==`
+`&&A!=="	"&&(f=h)}if(h>=u)if(f)c.push(f),u=f+l,f=void 0;else if(t===st){for(;d===" "||d==="	";)d=S,S=s[h+=1],g=!0;let A=h>b+1?h-2:m-1;if(p[A])return s;c.push(A),p[A]=!0,u=A+l,f=void 0}else g=!0}d=S}if(g&&a&&a(),c.length===0)return s;o&&o();let w=s.slice(0,c[0]);for(let S=0;S<c.length;++S){let A=c[S],E=c[S+1]||s.length;A===0?w=`
+${e}${s.slice(0,E)}`:(t===st&&p[A]&&(w+=`${s[A]}\\`),w+=`
+${e}${s.slice(A+1,E)}`)}return w}function ln(s,e,t){let n=e,i=e+1,r=s[i];for(;r===" "||r==="	";)if(e<i+t)r=s[++e];else{do r=s[++e];while(r&&r!==`
+`);n=e,i=e+1,r=s[i]}return n}var It=(s,e)=>({indentAtStart:e?s.indent.length:s.indentAtStart,lineWidth:s.options.lineWidth,minContentWidth:s.options.minContentWidth}),_t=s=>/^(%|---|\.\.\.)/m.test(s);function gi(s,e,t){if(!e||e<0)return!1;let n=e-t,i=s.length;if(i<=n)return!1;for(let r=0,o=0;r<i;++r)if(s[r]===`
+`){if(r-o>n)return!0;if(o=r+1,i-o<=n)return!1}return!0}function it(s,e){let t=JSON.stringify(s);if(e.options.doubleQuotedAsJSON)return t;let{implicitKey:n}=e,i=e.options.doubleQuotedMinMultiLineLength,r=e.indent||(_t(s)?"  ":""),o="",a=0;for(let l=0,c=t[l];c;c=t[++l])if(c===" "&&t[l+1]==="\\"&&t[l+2]==="n"&&(o+=t.slice(a,l)+"\\ ",l+=1,a=l,c="\\"),c==="\\")switch(t[l+1]){case"u":{o+=t.slice(a,l);let p=t.substr(l+2,4);switch(p){case"0000":o+="\\0";break;case"0007":o+="\\a";break;case"000b":o+="\\v";break;case"001b":o+="\\e";break;case"0085":o+="\\N";break;case"00a0":o+="\\_";break;case"2028":o+="\\L";break;case"2029":o+="\\P";break;default:p.substr(0,2)==="00"?o+="\\x"+p.substr(2):o+=t.substr(l,6)}l+=5,a=l+1}break;case"n":if(n||t[l+2]==='"'||t.length<i)l+=1;else{for(o+=t.slice(a,l)+`
+
+`;t[l+2]==="\\"&&t[l+3]==="n"&&t[l+4]!=='"';)o+=`
+`,l+=2;o+=r,t[l+2]===" "&&(o+="\\"),l+=1,a=l+1}break;default:l+=1}return o=a?o+t.slice(a):t,n?o:nt(o,r,st,It(e,!1))}function ds(s,e){if(e.options.singleQuote===!1||e.implicitKey&&s.includes(`
+`)||/[ \t]\n|\n[ \t]/.test(s))return it(s,e);let t=e.indent||(_t(s)?"  ":""),n="'"+s.replace(/'/g,"''").replace(/\n+/g,`$&
+${t}`)+"'";return e.implicitKey?n:nt(n,t,hs,It(e,!1))}function qe(s,e){let{singleQuote:t}=e.options,n;if(t===!1)n=it;else{let i=s.includes('"'),r=s.includes("'");i&&!r?n=ds:r&&!i?n=it:n=t?ds:it}return n(s,e)}var ms;try{ms=new RegExp(`(^|(?<!
+))
++(?!
+|$)`,"g")}catch{ms=/\n+(?!\n|$)/g}function Ct({comment:s,type:e,value:t},n,i,r){let{blockQuote:o,commentString:a,lineWidth:l}=n.options;if(!o||/\n[\t ]+$/.test(t))return qe(t,n);let c=n.indent||(n.forceBlockIndent||_t(t)?"  ":""),p=o==="literal"?!0:o==="folded"||e===k.BLOCK_FOLDED?!1:e===k.BLOCK_LITERAL?!0:!gi(t,l,c.length);if(!t)return p?`|
+`:`>
+`;let u,f;for(f=t.length;f>0;--f){let E=t[f-1];if(E!==`
+`&&E!=="	"&&E!==" ")break}let d=t.substring(f),g=d.indexOf(`
+`);g===-1?u="-":t===d||g!==d.length-1?(u="+",r&&r()):u="",d&&(t=t.slice(0,-d.length),d[d.length-1]===`
+`&&(d=d.slice(0,-1)),d=d.replace(ms,`$&${c}`));let h=!1,m,b=-1;for(m=0;m<t.length;++m){let E=t[m];if(E===" ")h=!0;else if(E===`
+`)b=m;else break}let w=t.substring(0,b<m?b+1:m);w&&(t=t.substring(w.length),w=w.replace(/\n+/g,`$&${c}`));let A=(h?c?"2":"1":"")+u;if(s&&(A+=" "+a(s.replace(/ ?[\r\n]+/g," ")),i&&i()),!p){let E=t.replace(/\n+/g,`
+$&`).replace(/(?:^|\n)([\t ].*)(?:([\n\t ]*)\n(?![\n\t ]))?/g,"$1$2").replace(/\n+/g,`$&${c}`),O=!1,I=It(n,!0);o!=="folded"&&e!==k.BLOCK_FOLDED&&(I.onOverflow=()=>{O=!0});let v=nt(`${w}${E}${d}`,c,Tt,I);if(!O)return`>${A}
+${c}${v}`}return t=t.replace(/\n+/g,`$&${c}`),`|${A}
+${c}${w}${t}${d}`}function yi(s,e,t,n){let{type:i,value:r}=s,{actualString:o,implicitKey:a,indent:l,indentStep:c,inFlow:p}=e;if(a&&r.includes(`
+`)||p&&/[[\]{},]/.test(r))return qe(r,e);if(/^[\n\t ,[\]{}#&*!|>'"%@`]|^[?-]$|^[?-][ \t]|[\n:][ \t]|[ \t]\n|[\n\t ]#|[\n\t :]$/.test(r))return a||p||!r.includes(`
+`)?qe(r,e):Ct(s,e,t,n);if(!a&&!p&&i!==k.PLAIN&&r.includes(`
+`))return Ct(s,e,t,n);if(_t(r)){if(l==="")return e.forceBlockIndent=!0,Ct(s,e,t,n);if(a&&l===c)return qe(r,e)}let u=r.replace(/\n+/g,`$&
+${l}`);if(o){let f=h=>h.default&&h.tag!=="tag:yaml.org,2002:str"&&h.test?.test(u),{compat:d,tags:g}=e.doc.schema;if(g.some(f)||d?.some(f))return qe(r,e)}return a?u:nt(u,l,hs,It(e,!1))}function Ce(s,e,t,n){let{implicitKey:i,inFlow:r}=e,o=typeof s.value=="string"?s:Object.assign({},s,{value:String(s.value)}),{type:a}=s;a!==k.QUOTE_DOUBLE&&/[\x00-\x08\x0b-\x1f\x7f-\x9f\u{D800}-\u{DFFF}]/u.test(o.value)&&(a=k.QUOTE_DOUBLE);let l=p=>{switch(p){case k.BLOCK_FOLDED:case k.BLOCK_LITERAL:return i||r?qe(o.value,e):Ct(o,e,t,n);case k.QUOTE_DOUBLE:return it(o.value,e);case k.QUOTE_SINGLE:return ds(o.value,e);case k.PLAIN:return yi(o,e,t,n);default:return null}},c=l(a);if(c===null){let{defaultKeyType:p,defaultStringType:u}=e.options,f=i&&p||u;if(c=l(f),c===null)throw new Error(`Unsupported default string type ${f}`)}return c}function xt(s,e){let t=Object.assign({blockQuote:!0,commentString:an,defaultKeyType:null,defaultStringType:"PLAIN",directives:null,doubleQuotedAsJSON:!1,doubleQuotedMinMultiLineLength:40,falseStr:"false",flowCollectionPadding:!0,indentSeq:!0,lineWidth:80,minContentWidth:20,nullStr:"null",simpleKeys:!1,singleQuote:null,trailingComma:!1,trueStr:"true",verifyAliasOrder:!0},s.schema.toStringOptions,e),n;switch(t.collectionStyle){case"block":n=!1;break;case"flow":n=!0;break;default:n=null}return{anchors:new Set,doc:s,flowCollectionPadding:t.flowCollectionPadding?" ":"",indent:"",indentStep:typeof t.indent=="number"?" ".repeat(t.indent):"  ",inFlow:n,options:t}}function wi(s,e){if(e.tag){let i=s.filter(r=>r.tag===e.tag);if(i.length>0)return i.find(r=>r.format===e.format)??i[0]}let t,n;if(N(e)){n=e.value;let i=s.filter(r=>r.identify?.(n));if(i.length>1){let r=i.filter(o=>o.test);r.length>0&&(i=r)}t=i.find(r=>r.format===e.format)??i.find(r=>!r.format)}else n=e,t=s.find(i=>i.nodeClass&&n instanceof i.nodeClass);if(!t){let i=n?.constructor?.name??(n===null?"null":typeof n);throw new Error(`Tag not resolved for ${i} value`)}return t}function bi(s,e,{anchors:t,doc:n}){if(!n.directives)return"";let i=[],r=(N(s)||C(s))&&s.anchor;r&&Et(r)&&(t.add(r),i.push(`&${r}`));let o=s.tag??(e.default?null:e.tag);return o&&i.push(n.directives.tagString(o)),i.join(" ")}function me(s,e,t,n){if(L(s))return s.toString(e,t,n);if(Q(s)){if(e.doc.directives)return s.toString(e);if(e.resolvedAliases?.has(s))throw new TypeError("Cannot stringify circular structure without alias nodes");e.resolvedAliases?e.resolvedAliases.add(s):e.resolvedAliases=new Set([s]),s=s.resolve(e.doc)}let i,r=T(s)?s:e.doc.createNode(s,{onTagObj:l=>i=l});i??(i=wi(e.doc.schema.tags,r));let o=bi(r,i,e);o.length>0&&(e.indentAtStart=(e.indentAtStart??0)+o.length+1);let a=typeof i.stringify=="function"?i.stringify(r,e,t,n):N(r)?Ce(r,e,t,n):r.toString(e,t,n);return o?N(r)||a[0]==="{"||a[0]==="["?`${o} ${a}`:`${o}
+${e.indent}${a}`:a}function cn({key:s,value:e},t,n,i){let{allNullValues:r,doc:o,indent:a,indentStep:l,options:{commentString:c,indentSeq:p,simpleKeys:u}}=t,f=T(s)&&s.comment||null;if(u){if(f)throw new Error("With simple keys, key nodes cannot have comments");if(C(s)||!T(s)&&typeof s=="object"){let I="With simple keys, collection cannot be used as a key value";throw new Error(I)}}let d=!u&&(!s||f&&e==null&&!t.inFlow||C(s)||(N(s)?s.type===k.BLOCK_FOLDED||s.type===k.BLOCK_LITERAL:typeof s=="object"));t=Object.assign({},t,{allNullValues:!1,implicitKey:!d&&(u||!r),indent:a+l});let g=!1,h=!1,m=me(s,t,()=>g=!0,()=>h=!0);if(!d&&!t.inFlow&&m.length>1024){if(u)throw new Error("With simple keys, single line scalar must not span more than 1024 characters");d=!0}if(t.inFlow){if(r||e==null)return g&&n&&n(),m===""?"?":d?`? ${m}`:m}else if(r&&!u||e==null&&d)return m=`? ${m}`,f&&!g?m+=ce(m,t.indent,c(f)):h&&i&&i(),m;g&&(f=null),d?(f&&(m+=ce(m,t.indent,c(f))),m=`? ${m}
+${a}:`):(m=`${m}:`,f&&(m+=ce(m,t.indent,c(f))));let b,w,S;T(e)?(b=!!e.spaceBefore,w=e.commentBefore,S=e.comment):(b=!1,w=null,S=null,e&&typeof e=="object"&&(e=o.createNode(e))),t.implicitKey=!1,!d&&!f&&N(e)&&(t.indentAtStart=m.length+1),h=!1,!p&&l.length>=2&&!t.inFlow&&!d&&R(e)&&!e.flow&&!e.tag&&!e.anchor&&(t.indent=t.indent.substring(2));let A=!1,E=me(e,t,()=>A=!0,()=>h=!0),O=" ";if(f||b||w){if(O=b?`
+`:"",w){let I=c(w);O+=`
+${X(I,t.indent)}`}E===""&&!t.inFlow?O===`
+`&&S&&(O=`
+
+`):O+=`
+${t.indent}`}else if(!d&&C(e)){let I=E[0],v=E.indexOf(`
+`),D=v!==-1,we=t.inFlow??e.flow??e.items.length===0;if(D||!we){let Pe=!1;if(D&&(I==="&"||I==="!")){let B=E.indexOf(" ");I==="&"&&B!==-1&&B<v&&E[B+1]==="!"&&(B=E.indexOf(" ",B+1)),(B===-1||v<B)&&(Pe=!0)}Pe||(O=`
+${t.indent}`)}}else(E===""||E[0]===`
+`)&&(O="");return m+=O+E,t.inFlow?A&&n&&n():S&&!A?m+=ce(m,t.indent,c(S)):h&&i&&i(),m}function gs(s,e){(s==="debug"||s==="warn")&&console.warn(e)}var Mt="<<",ee={identify:s=>s===Mt||typeof s=="symbol"&&s.description===Mt,default:"key",tag:"tag:yaml.org,2002:merge",test:/^<<$/,resolve:()=>Object.assign(new k(Symbol(Mt)),{addToJSMap:ws}),stringify:()=>Mt},fn=(s,e)=>(ee.identify(e)||N(e)&&(!e.type||e.type===k.PLAIN)&&ee.identify(e.value))&&s?.doc.schema.tags.some(t=>t.tag===ee.tag&&t.default);function ws(s,e,t){let n=un(s,t);if(R(n))for(let i of n.items)ys(s,e,i);else if(Array.isArray(n))for(let i of n)ys(s,e,i);else ys(s,e,n)}function ys(s,e,t){let n=un(s,t);if(!_(n))throw new Error("Merge sources must be maps or map aliases");let i=n.toJSON(null,s,Map);for(let[r,o]of i)e instanceof Map?e.has(r)||e.set(r,o):e instanceof Set?e.add(r):Object.prototype.hasOwnProperty.call(e,r)||Object.defineProperty(e,r,{value:o,writable:!0,enumerable:!0,configurable:!0});return e}function un(s,e){return s&&Q(e)?e.resolve(s.doc,s):e}function Pt(s,e,{key:t,value:n}){if(T(t)&&t.addToJSMap)t.addToJSMap(s,e,n);else if(fn(s,t))ws(s,e,n);else{let i=q(t,"",s);if(e instanceof Map)e.set(i,q(n,i,s));else if(e instanceof Set)e.add(i);else{let r=ki(t,i,s),o=q(n,r,s);r in e?Object.defineProperty(e,r,{value:o,writable:!0,enumerable:!0,configurable:!0}):e[r]=o}}return e}function ki(s,e,t){if(e===null)return"";if(typeof e!="object")return String(e);if(T(s)&&t?.doc){let n=xt(t.doc,{});n.anchors=new Set;for(let r of t.anchors.keys())n.anchors.add(r.anchor);n.inFlow=!0,n.inStringifyKey=!0;let i=s.toString(n);if(!t.mapKeyWarned){let r=JSON.stringify(i);r.length>40&&(r=r.substring(0,36)+'..."'),gs(t.doc.options.logLevel,`Keys with collection values will be stringified due to JS Object restrictions: ${r}. Set mapAsMap: true to use object keys.`),t.mapKeyWarned=!0}return i}return JSON.stringify(e)}function Re(s,e,t){let n=de(s,void 0,t),i=de(e,void 0,t);return new x(n,i)}var x=class s{constructor(e,t=null){Object.defineProperty(this,V,{value:fs}),this.key=e,this.value=t}clone(e){let{key:t,value:n}=this;return T(t)&&(t=t.clone(e)),T(n)&&(n=n.clone(e)),new s(t,n)}toJSON(e,t){let n=t?.mapAsMap?new Map:{};return Pt(t,n,this)}toString(e,t,n){return e?.doc?cn(this,e,t,n):JSON.stringify(this)}};function jt(s,e,t){return(e.inFlow??s.flow?vi:Si)(s,e,t)}function Si({comment:s,items:e},t,{blockItemPrefix:n,flowChars:i,itemIndent:r,onChompKeep:o,onComment:a}){let{indent:l,options:{commentString:c}}=t,p=Object.assign({},t,{indent:r,type:null}),u=!1,f=[];for(let g=0;g<e.length;++g){let h=e[g],m=null;if(T(h))!u&&h.spaceBefore&&f.push(""),$t(t,f,h.commentBefore,u),h.comment&&(m=h.comment);else if(L(h)){let w=T(h.key)?h.key:null;w&&(!u&&w.spaceBefore&&f.push(""),$t(t,f,w.commentBefore,u))}u=!1;let b=me(h,p,()=>m=null,()=>u=!0);m&&(b+=ce(b,r,c(m))),u&&m&&(u=!1),f.push(n+b)}let d;if(f.length===0)d=i.start+i.end;else{d=f[0];for(let g=1;g<f.length;++g){let h=f[g];d+=h?`
+${l}${h}`:`
+`}}return s?(d+=`
+`+X(c(s),l),a&&a()):u&&o&&o(),d}function vi({items:s},e,{flowChars:t,itemIndent:n}){let{indent:i,indentStep:r,flowCollectionPadding:o,options:{commentString:a}}=e;n+=r;let l=Object.assign({},e,{indent:n,inFlow:!0,type:null}),c=!1,p=0,u=[];for(let g=0;g<s.length;++g){let h=s[g],m=null;if(T(h))h.spaceBefore&&u.push(""),$t(e,u,h.commentBefore,!1),h.comment&&(m=h.comment);else if(L(h)){let w=T(h.key)?h.key:null;w&&(w.spaceBefore&&u.push(""),$t(e,u,w.commentBefore,!1),w.comment&&(c=!0));let S=T(h.value)?h.value:null;S?(S.comment&&(m=S.comment),S.commentBefore&&(c=!0)):h.value==null&&w?.comment&&(m=w.comment)}m&&(c=!0);let b=me(h,l,()=>m=null);c||(c=u.length>p||b.includes(`
+`)),g<s.length-1?b+=",":e.options.trailingComma&&(e.options.lineWidth>0&&(c||(c=u.reduce((w,S)=>w+S.length+2,2)+(b.length+2)>e.options.lineWidth)),c&&(b+=",")),m&&(b+=ce(b,n,a(m))),u.push(b),p=u.length}let{start:f,end:d}=t;if(u.length===0)return f+d;if(!c){let g=u.reduce((h,m)=>h+m.length+2,2);c=e.options.lineWidth>0&&g>e.options.lineWidth}if(c){let g=f;for(let h of u)g+=h?`
+${r}${i}${h}`:`
+`;return`${g}
+${i}${d}`}else return`${f}${o}${u.join(" ")}${o}${d}`}function $t({indent:s,options:{commentString:e}},t,n,i){if(n&&i&&(n=n.replace(/^\n+/,"")),n){let r=X(e(n),s);t.push(r.trimStart())}}function Se(s,e){let t=N(e)?e.value:e;for(let n of s)if(L(n)&&(n.key===e||n.key===t||N(n.key)&&n.key.value===t))return n}var $=class extends De{static get tagName(){return"tag:yaml.org,2002:map"}constructor(e){super(Z,e),this.items=[]}static from(e,t,n){let{keepUndefined:i,replacer:r}=n,o=new this(e),a=(l,c)=>{if(typeof r=="function")c=r.call(t,l,c);else if(Array.isArray(r)&&!r.includes(l))return;(c!==void 0||i)&&o.items.push(Re(l,c,n))};if(t instanceof Map)for(let[l,c]of t)a(l,c);else if(t&&typeof t=="object")for(let l of Object.keys(t))a(l,t[l]);return typeof e.sortMapEntries=="function"&&o.items.sort(e.sortMapEntries),o}add(e,t){let n;L(e)?n=e:!e||typeof e!="object"||!("key"in e)?n=new x(e,e?.value):n=new x(e.key,e.value);let i=Se(this.items,n.key),r=this.schema?.sortMapEntries;if(i){if(!t)throw new Error(`Key ${n.key} already set`);N(i.value)&&Lt(n.value)?i.value.value=n.value:i.value=n.value}else if(r){let o=this.items.findIndex(a=>r(n,a)<0);o===-1?this.items.push(n):this.items.splice(o,0,n)}else this.items.push(n)}delete(e){let t=Se(this.items,e);return t?this.items.splice(this.items.indexOf(t),1).length>0:!1}get(e,t){let i=Se(this.items,e)?.value;return(!t&&N(i)?i.value:i)??void 0}has(e){return!!Se(this.items,e)}set(e,t){this.add(new x(e,t),!0)}toJSON(e,t,n){let i=n?new n:t?.mapAsMap?new Map:{};t?.onCreate&&t.onCreate(i);for(let r of this.items)Pt(t,i,r);return i}toString(e,t,n){if(!e)return JSON.stringify(this);for(let i of this.items)if(!L(i))throw new Error(`Map items must all be pairs; found ${JSON.stringify(i)} instead`);return!e.allNullValues&&this.hasAllNullValues(!1)&&(e=Object.assign({},e,{allNullValues:!0})),jt(this,e,{blockItemPrefix:"",flowChars:{start:"{",end:"}"},itemIndent:e.indent||"",onChompKeep:n,onComment:t})}};var te={collection:"map",default:!0,nodeClass:$,tag:"tag:yaml.org,2002:map",resolve(s,e){return _(s)||e("Expected a mapping for this tag"),s},createNode:(s,e,t)=>$.from(s,e,t)};var K=class extends De{static get tagName(){return"tag:yaml.org,2002:seq"}constructor(e){super(pe,e),this.items=[]}add(e){this.items.push(e)}delete(e){let t=Dt(e);return typeof t!="number"?!1:this.items.splice(t,1).length>0}get(e,t){let n=Dt(e);if(typeof n!="number")return;let i=this.items[n];return!t&&N(i)?i.value:i}has(e){let t=Dt(e);return typeof t=="number"&&t<this.items.length}set(e,t){let n=Dt(e);if(typeof n!="number")throw new Error(`Expected a valid index, not ${e}.`);let i=this.items[n];N(i)&&Lt(t)?i.value=t:this.items[n]=t}toJSON(e,t){let n=[];t?.onCreate&&t.onCreate(n);let i=0;for(let r of this.items)n.push(q(r,String(i++),t));return n}toString(e,t,n){return e?jt(this,e,{blockItemPrefix:"- ",flowChars:{start:"[",end:"]"},itemIndent:(e.indent||"")+"  ",onChompKeep:n,onComment:t}):JSON.stringify(this)}static from(e,t,n){let{replacer:i}=n,r=new this(e);if(t&&Symbol.iterator in Object(t)){let o=0;for(let a of t){if(typeof i=="function"){let l=t instanceof Set?a:String(o++);a=i.call(t,l,a)}r.items.push(de(a,void 0,n))}}return r}};function Dt(s){let e=N(s)?s.value:s;return e&&typeof e=="string"&&(e=Number(e)),typeof e=="number"&&Number.isInteger(e)&&e>=0?e:null}var se={collection:"seq",default:!0,nodeClass:K,tag:"tag:yaml.org,2002:seq",resolve(s,e){return R(s)||e("Expected a sequence for this tag"),s},createNode:(s,e,t)=>K.from(s,e,t)};var ve={identify:s=>typeof s=="string",default:!0,tag:"tag:yaml.org,2002:str",resolve:s=>s,stringify(s,e,t,n){return e=Object.assign({actualString:!0},e),Ce(s,e,t,n)}};var Ie={identify:s=>s==null,createNode:()=>new k(null),default:!0,tag:"tag:yaml.org,2002:null",test:/^(?:~|[Nn]ull|NULL)?$/,resolve:()=>new k(null),stringify:({source:s},e)=>typeof s=="string"&&Ie.test.test(s)?s:e.options.nullStr};var rt={identify:s=>typeof s=="boolean",default:!0,tag:"tag:yaml.org,2002:bool",test:/^(?:[Tt]rue|TRUE|[Ff]alse|FALSE)$/,resolve:s=>new k(s[0]==="t"||s[0]==="T"),stringify({source:s,value:e},t){if(s&&rt.test.test(s)){let n=s[0]==="t"||s[0]==="T";if(e===n)return s}return e?t.options.trueStr:t.options.falseStr}};function U({format:s,minFractionDigits:e,tag:t,value:n}){if(typeof n=="bigint")return String(n);let i=typeof n=="number"?n:Number(n);if(!isFinite(i))return isNaN(i)?".nan":i<0?"-.inf":".inf";let r=Object.is(n,-0)?"-0":JSON.stringify(n);if(!s&&e&&(!t||t==="tag:yaml.org,2002:float")&&/^-?\d/.test(r)&&!r.includes("e")){let o=r.indexOf(".");o<0&&(o=r.length,r+=".");let a=e-(r.length-o-1);for(;a-- >0;)r+="0"}return r}var Bt={identify:s=>typeof s=="number",default:!0,tag:"tag:yaml.org,2002:float",test:/^(?:[-+]?\.(?:inf|Inf|INF)|\.nan|\.NaN|\.NAN)$/,resolve:s=>s.slice(-3).toLowerCase()==="nan"?NaN:s[0]==="-"?Number.NEGATIVE_INFINITY:Number.POSITIVE_INFINITY,stringify:U},qt={identify:s=>typeof s=="number",default:!0,tag:"tag:yaml.org,2002:float",format:"EXP",test:/^[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)[eE][-+]?[0-9]+$/,resolve:s=>parseFloat(s),stringify(s){let e=Number(s.value);return isFinite(e)?e.toExponential():U(s)}},Rt={identify:s=>typeof s=="number",default:!0,tag:"tag:yaml.org,2002:float",test:/^[-+]?(?:\.[0-9]+|[0-9]+\.[0-9]*)$/,resolve(s){let e=new k(parseFloat(s)),t=s.indexOf(".");return t!==-1&&s[s.length-1]==="0"&&(e.minFractionDigits=s.length-t-1),e},stringify:U};var Kt=s=>typeof s=="bigint"||Number.isInteger(s),bs=(s,e,t,{intAsBigInt:n})=>n?BigInt(s):parseInt(s.substring(e),t);function pn(s,e,t){let{value:n}=s;return Kt(n)&&n>=0?t+n.toString(e):U(s)}var Ut={identify:s=>Kt(s)&&s>=0,default:!0,tag:"tag:yaml.org,2002:int",format:"OCT",test:/^0o[0-7]+$/,resolve:(s,e,t)=>bs(s,2,8,t),stringify:s=>pn(s,8,"0o")},Ft={identify:Kt,default:!0,tag:"tag:yaml.org,2002:int",test:/^[-+]?[0-9]+$/,resolve:(s,e,t)=>bs(s,0,10,t),stringify:U},Yt={identify:s=>Kt(s)&&s>=0,default:!0,tag:"tag:yaml.org,2002:int",format:"HEX",test:/^0x[0-9a-fA-F]+$/,resolve:(s,e,t)=>bs(s,2,16,t),stringify:s=>pn(s,16,"0x")};var hn=[te,se,ve,Ie,rt,Ut,Ft,Yt,Bt,qt,Rt];function dn(s){return typeof s=="bigint"||Number.isInteger(s)}var Vt=({value:s})=>JSON.stringify(s),Ni=[{identify:s=>typeof s=="string",default:!0,tag:"tag:yaml.org,2002:str",resolve:s=>s,stringify:Vt},{identify:s=>s==null,createNode:()=>new k(null),default:!0,tag:"tag:yaml.org,2002:null",test:/^null$/,resolve:()=>null,stringify:Vt},{identify:s=>typeof s=="boolean",default:!0,tag:"tag:yaml.org,2002:bool",test:/^true$|^false$/,resolve:s=>s==="true",stringify:Vt},{identify:dn,default:!0,tag:"tag:yaml.org,2002:int",test:/^-?(?:0|[1-9][0-9]*)$/,resolve:(s,e,{intAsBigInt:t})=>t?BigInt(s):parseInt(s,10),stringify:({value:s})=>dn(s)?s.toString():JSON.stringify(s)},{identify:s=>typeof s=="number",default:!0,tag:"tag:yaml.org,2002:float",test:/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?$/,resolve:s=>parseFloat(s),stringify:Vt}],Ai={default:!0,tag:"",test:/^/,resolve(s,e){return e(`Unresolved plain scalar ${JSON.stringify(s)}`),s}},mn=[te,se].concat(Ni,Ai);var ot={identify:s=>s instanceof Uint8Array,default:!1,tag:"tag:yaml.org,2002:binary",resolve(s,e){if(typeof atob=="function"){let t=atob(s.replace(/[\n\r]/g,"")),n=new Uint8Array(t.length);for(let i=0;i<t.length;++i)n[i]=t.charCodeAt(i);return n}else return e("This environment does not support reading binary tags; either Buffer or atob is required"),s},stringify({comment:s,type:e,value:t},n,i,r){if(!t)return"";let o=t,a;if(typeof btoa=="function"){let l="";for(let c=0;c<o.length;++c)l+=String.fromCharCode(o[c]);a=btoa(l)}else throw new Error("This environment does not support writing binary tags; either Buffer or btoa is required");if(e??(e=k.BLOCK_LITERAL),e!==k.QUOTE_DOUBLE){let l=Math.max(n.options.lineWidth-n.indent.length,n.options.minContentWidth),c=Math.ceil(a.length/l),p=new Array(c);for(let u=0,f=0;u<c;++u,f+=l)p[u]=a.substr(f,l);a=p.join(e===k.BLOCK_LITERAL?`
+`:" ")}return Ce({comment:s,type:e,value:a},n,i,r)}};function ks(s,e){if(R(s))for(let t=0;t<s.items.length;++t){let n=s.items[t];if(!L(n)){if(_(n)){n.items.length>1&&e("Each pair must have its own sequence indicator");let i=n.items[0]||new x(new k(null));if(n.commentBefore&&(i.key.commentBefore=i.key.commentBefore?`${n.commentBefore}
+${i.key.commentBefore}`:n.commentBefore),n.comment){let r=i.value??i.key;r.comment=r.comment?`${n.comment}
+${r.comment}`:n.comment}n=i}s.items[t]=L(n)?n:new x(n)}}else e("Expected a sequence for this tag");return s}function Ss(s,e,t){let{replacer:n}=t,i=new K(s);i.tag="tag:yaml.org,2002:pairs";let r=0;if(e&&Symbol.iterator in Object(e))for(let o of e){typeof n=="function"&&(o=n.call(e,String(r++),o));let a,l;if(Array.isArray(o))if(o.length===2)a=o[0],l=o[1];else throw new TypeError(`Expected [key, value] tuple: ${o}`);else if(o&&o instanceof Object){let c=Object.keys(o);if(c.length===1)a=c[0],l=o[a];else throw new TypeError(`Expected tuple with one key, not ${c.length} keys`)}else a=o;i.items.push(Re(a,l,t))}return i}var at={collection:"seq",default:!1,tag:"tag:yaml.org,2002:pairs",resolve:ks,createNode:Ss};var Ke=class s extends K{constructor(){super(),this.add=$.prototype.add.bind(this),this.delete=$.prototype.delete.bind(this),this.get=$.prototype.get.bind(this),this.has=$.prototype.has.bind(this),this.set=$.prototype.set.bind(this),this.tag=s.tag}toJSON(e,t){if(!t)return super.toJSON(e);let n=new Map;t?.onCreate&&t.onCreate(n);for(let i of this.items){let r,o;if(L(i)?(r=q(i.key,"",t),o=q(i.value,r,t)):r=q(i,"",t),n.has(r))throw new Error("Ordered maps must not include duplicate keys");n.set(r,o)}return n}static from(e,t,n){let i=Ss(e,t,n),r=new this;return r.items=i.items,r}};Ke.tag="tag:yaml.org,2002:omap";var lt={collection:"seq",identify:s=>s instanceof Map,nodeClass:Ke,default:!1,tag:"tag:yaml.org,2002:omap",resolve(s,e){let t=ks(s,e),n=[];for(let{key:i}of t.items)N(i)&&(n.includes(i.value)?e(`Ordered maps must not include duplicate keys: ${i.value}`):n.push(i.value));return Object.assign(new Ke,t)},createNode:(s,e,t)=>Ke.from(s,e,t)};function gn({value:s,source:e},t){return e&&(s?vs:Ns).test.test(e)?e:s?t.options.trueStr:t.options.falseStr}var vs={identify:s=>s===!0,default:!0,tag:"tag:yaml.org,2002:bool",test:/^(?:Y|y|[Yy]es|YES|[Tt]rue|TRUE|[Oo]n|ON)$/,resolve:()=>new k(!0),stringify:gn},Ns={identify:s=>s===!1,default:!0,tag:"tag:yaml.org,2002:bool",test:/^(?:N|n|[Nn]o|NO|[Ff]alse|FALSE|[Oo]ff|OFF)$/,resolve:()=>new k(!1),stringify:gn};var yn={identify:s=>typeof s=="number",default:!0,tag:"tag:yaml.org,2002:float",test:/^(?:[-+]?\.(?:inf|Inf|INF)|\.nan|\.NaN|\.NAN)$/,resolve:s=>s.slice(-3).toLowerCase()==="nan"?NaN:s[0]==="-"?Number.NEGATIVE_INFINITY:Number.POSITIVE_INFINITY,stringify:U},wn={identify:s=>typeof s=="number",default:!0,tag:"tag:yaml.org,2002:float",format:"EXP",test:/^[-+]?(?:[0-9][0-9_]*)?(?:\.[0-9_]*)?[eE][-+]?[0-9]+$/,resolve:s=>parseFloat(s.replace(/_/g,"")),stringify(s){let e=Number(s.value);return isFinite(e)?e.toExponential():U(s)}},bn={identify:s=>typeof s=="number",default:!0,tag:"tag:yaml.org,2002:float",test:/^[-+]?(?:[0-9][0-9_]*)?\.[0-9_]*$/,resolve(s){let e=new k(parseFloat(s.replace(/_/g,""))),t=s.indexOf(".");if(t!==-1){let n=s.substring(t+1).replace(/_/g,"");n[n.length-1]==="0"&&(e.minFractionDigits=n.length)}return e},stringify:U};var ct=s=>typeof s=="bigint"||Number.isInteger(s);function Ht(s,e,t,{intAsBigInt:n}){let i=s[0];if((i==="-"||i==="+")&&(e+=1),s=s.substring(e).replace(/_/g,""),n){switch(t){case 2:s=`0b${s}`;break;case 8:s=`0o${s}`;break;case 16:s=`0x${s}`;break}let o=BigInt(s);return i==="-"?BigInt(-1)*o:o}let r=parseInt(s,t);return i==="-"?-1*r:r}function As(s,e,t){let{value:n}=s;if(ct(n)){let i=n.toString(e);return n<0?"-"+t+i.substr(1):t+i}return U(s)}var kn={identify:ct,default:!0,tag:"tag:yaml.org,2002:int",format:"BIN",test:/^[-+]?0b[0-1_]+$/,resolve:(s,e,t)=>Ht(s,2,2,t),stringify:s=>As(s,2,"0b")},Sn={identify:ct,default:!0,tag:"tag:yaml.org,2002:int",format:"OCT",test:/^[-+]?0[0-7_]+$/,resolve:(s,e,t)=>Ht(s,1,8,t),stringify:s=>As(s,8,"0")},vn={identify:ct,default:!0,tag:"tag:yaml.org,2002:int",test:/^[-+]?[0-9][0-9_]*$/,resolve:(s,e,t)=>Ht(s,0,10,t),stringify:U},Nn={identify:ct,default:!0,tag:"tag:yaml.org,2002:int",format:"HEX",test:/^[-+]?0x[0-9a-fA-F_]+$/,resolve:(s,e,t)=>Ht(s,2,16,t),stringify:s=>As(s,16,"0x")};var Ue=class s extends ${constructor(e){super(e),this.tag=s.tag}add(e){let t;L(e)?t=e:e&&typeof e=="object"&&"key"in e&&"value"in e&&e.value===null?t=new x(e.key,null):t=new x(e,null),Se(this.items,t.key)||this.items.push(t)}get(e,t){let n=Se(this.items,e);return!t&&L(n)?N(n.key)?n.key.value:n.key:n}set(e,t){if(typeof t!="boolean")throw new Error(`Expected boolean value for set(key, value) in a YAML set, not ${typeof t}`);let n=Se(this.items,e);n&&!t?this.items.splice(this.items.indexOf(n),1):!n&&t&&this.items.push(new x(e))}toJSON(e,t){return super.toJSON(e,t,Set)}toString(e,t,n){if(!e)return JSON.stringify(this);if(this.hasAllNullValues(!0))return super.toString(Object.assign({},e,{allNullValues:!0}),t,n);throw new Error("Set items must all have null values")}static from(e,t,n){let{replacer:i}=n,r=new this(e);if(t&&Symbol.iterator in Object(t))for(let o of t)typeof i=="function"&&(o=i.call(t,o,o)),r.items.push(Re(o,null,n));return r}};Ue.tag="tag:yaml.org,2002:set";var ft={collection:"map",identify:s=>s instanceof Set,nodeClass:Ue,default:!1,tag:"tag:yaml.org,2002:set",createNode:(s,e,t)=>Ue.from(s,e,t),resolve(s,e){if(_(s)){if(s.hasAllNullValues(!0))return Object.assign(new Ue,s);e("Set items must all have null values")}else e("Expected a mapping for this tag");return s}};function Es(s,e){let t=s[0],n=t==="-"||t==="+"?s.substring(1):s,i=o=>e?BigInt(o):Number(o),r=n.replace(/_/g,"").split(":").reduce((o,a)=>o*i(60)+i(a),i(0));return t==="-"?i(-1)*r:r}function An(s){let{value:e}=s,t=o=>o;if(typeof e=="bigint")t=o=>BigInt(o);else if(isNaN(e)||!isFinite(e))return U(s);let n="";e<0&&(n="-",e*=t(-1));let i=t(60),r=[e%i];return e<60?r.unshift(0):(e=(e-r[0])/i,r.unshift(e%i),e>=60&&(e=(e-r[0])/i,r.unshift(e))),n+r.map(o=>String(o).padStart(2,"0")).join(":").replace(/000000\d*$/,"")}var Jt={identify:s=>typeof s=="bigint"||Number.isInteger(s),default:!0,tag:"tag:yaml.org,2002:int",format:"TIME",test:/^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+$/,resolve:(s,e,{intAsBigInt:t})=>Es(s,t),stringify:An},Gt={identify:s=>typeof s=="number",default:!0,tag:"tag:yaml.org,2002:float",format:"TIME",test:/^[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*$/,resolve:s=>Es(s,!1),stringify:An},Fe={identify:s=>s instanceof Date,default:!0,tag:"tag:yaml.org,2002:timestamp",test:RegExp("^([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})(?:(?:t|T|[ \\t]+)([0-9]{1,2}):([0-9]{1,2}):([0-9]{1,2}(\\.[0-9]+)?)(?:[ \\t]*(Z|[-+][012]?[0-9](?::[0-9]{2})?))?)?$"),resolve(s){let e=s.match(Fe.test);if(!e)throw new Error("!!timestamp expects a date, starting with yyyy-mm-dd");let[,t,n,i,r,o,a]=e.map(Number),l=e[7]?Number((e[7]+"00").substr(1,3)):0,c=Date.UTC(t,n-1,i,r||0,o||0,a||0,l),p=e[8];if(p&&p!=="Z"){let u=Es(p,!1);Math.abs(u)<30&&(u*=60),c-=6e4*u}return new Date(c)},stringify:({value:s})=>s?.toISOString().replace(/(T00:00:00)?\.000Z$/,"")??""};var Os=[te,se,ve,Ie,vs,Ns,kn,Sn,vn,Nn,yn,wn,bn,ot,ee,lt,at,ft,Jt,Gt,Fe];var En=new Map([["core",hn],["failsafe",[te,se,ve]],["json",mn],["yaml11",Os],["yaml-1.1",Os]]),On={binary:ot,bool:rt,float:Rt,floatExp:qt,floatNaN:Bt,floatTime:Gt,int:Ft,intHex:Yt,intOct:Ut,intTime:Jt,map:te,merge:ee,null:Ie,omap:lt,pairs:at,seq:se,set:ft,timestamp:Fe},Ln={"tag:yaml.org,2002:binary":ot,"tag:yaml.org,2002:merge":ee,"tag:yaml.org,2002:omap":lt,"tag:yaml.org,2002:pairs":at,"tag:yaml.org,2002:set":ft,"tag:yaml.org,2002:timestamp":Fe};function Wt(s,e,t){let n=En.get(e);if(n&&!s)return t&&!n.includes(ee)?n.concat(ee):n.slice();let i=n;if(!i)if(Array.isArray(s))i=[];else{let r=Array.from(En.keys()).filter(o=>o!=="yaml11").map(o=>JSON.stringify(o)).join(", ");throw new Error(`Unknown schema "${e}"; use one of ${r} or define customTags array`)}if(Array.isArray(s))for(let r of s)i=i.concat(r);else typeof s=="function"&&(i=s(i.slice()));return t&&(i=i.concat(ee)),i.reduce((r,o)=>{let a=typeof o=="string"?On[o]:o;if(!a){let l=JSON.stringify(o),c=Object.keys(On).map(p=>JSON.stringify(p)).join(", ");throw new Error(`Unknown custom tag ${l}; use one of ${c}`)}return r.includes(a)||r.push(a),r},[])}var Ei=(s,e)=>s.key<e.key?-1:s.key>e.key?1:0,ut=class s{constructor({compat:e,customTags:t,merge:n,resolveKnownTags:i,schema:r,sortMapEntries:o,toStringDefaults:a}){this.compat=Array.isArray(e)?Wt(e,"compat"):e?Wt(null,e):null,this.name=typeof r=="string"&&r||"core",this.knownTags=i?Ln:{},this.tags=Wt(t,this.name,n),this.toStringOptions=a??null,Object.defineProperty(this,Z,{value:te}),Object.defineProperty(this,W,{value:ve}),Object.defineProperty(this,pe,{value:se}),this.sortMapEntries=typeof o=="function"?o:o===!0?Ei:null}clone(){let e=Object.create(s.prototype,Object.getOwnPropertyDescriptors(this));return e.tags=this.tags.slice(),e}};function Tn(s,e){let t=[],n=e.directives===!0;if(e.directives!==!1&&s.directives){let l=s.directives.toString(s);l?(t.push(l),n=!0):s.directives.docStart&&(n=!0)}n&&t.push("---");let i=xt(s,e),{commentString:r}=i.options;if(s.commentBefore){t.length!==1&&t.unshift("");let l=r(s.commentBefore);t.unshift(X(l,""))}let o=!1,a=null;if(s.contents){if(T(s.contents)){if(s.contents.spaceBefore&&n&&t.push(""),s.contents.commentBefore){let p=r(s.contents.commentBefore);t.push(X(p,""))}i.forceBlockIndent=!!s.comment,a=s.contents.comment}let l=a?void 0:()=>o=!0,c=me(s.contents,i,()=>a=null,l);a&&(c+=ce(c,"",r(a))),(c[0]==="|"||c[0]===">")&&t[t.length-1]==="---"?t[t.length-1]=`--- ${c}`:t.push(c)}else t.push(me(s.contents,i));if(s.directives?.docEnd)if(s.comment){let l=r(s.comment);l.includes(`
+`)?(t.push("..."),t.push(X(l,""))):t.push(`... ${l}`)}else t.push("...");else{let l=s.comment;l&&o&&(l=l.replace(/^\n+/,"")),l&&((!o||a)&&t[t.length-1]!==""&&t.push(""),t.push(X(r(l),"")))}return t.join(`
+`)+`
+`}var Ne=class s{constructor(e,t,n){this.commentBefore=null,this.comment=null,this.errors=[],this.warnings=[],Object.defineProperty(this,V,{value:vt});let i=null;typeof t=="function"||Array.isArray(t)?i=t:n===void 0&&t&&(n=t,t=void 0);let r=Object.assign({intAsBigInt:!1,keepSourceTokens:!1,logLevel:"warn",prettyErrors:!0,strict:!0,stringKeys:!1,uniqueKeys:!0,version:"1.2"},n);this.options=r;let{version:o}=r;n?._directives?(this.directives=n._directives.atDocument(),this.directives.yaml.explicit&&(o=this.directives.yaml.version)):this.directives=new le({version:o}),this.setSchema(o,n),this.contents=e===void 0?null:this.createNode(e,i,n)}clone(){let e=Object.create(s.prototype,{[V]:{value:vt}});return e.commentBefore=this.commentBefore,e.comment=this.comment,e.errors=this.errors.slice(),e.warnings=this.warnings.slice(),e.options=Object.assign({},this.options),this.directives&&(e.directives=this.directives.clone()),e.schema=this.schema.clone(),e.contents=T(this.contents)?this.contents.clone(e.schema):this.contents,this.range&&(e.range=this.range.slice()),e}add(e){Ye(this.contents)&&this.contents.add(e)}addIn(e,t){Ye(this.contents)&&this.contents.addIn(e,t)}createAlias(e,t){if(!e.anchor){let n=us(this);e.anchor=!t||n.has(t)?ps(t||"a",n):t}return new he(e.anchor)}createNode(e,t,n){let i;if(typeof t=="function")e=t.call({"":e},"",e),i=t;else if(Array.isArray(t)){let m=w=>typeof w=="number"||w instanceof String||w instanceof Number,b=t.filter(m).map(String);b.length>0&&(t=t.concat(b)),i=t}else n===void 0&&t&&(n=t,t=void 0);let{aliasDuplicateObjects:r,anchorPrefix:o,flow:a,keepUndefined:l,onTagObj:c,tag:p}=n??{},{onAnchor:u,setAnchors:f,sourceObjects:d}=on(this,o||"a"),g={aliasDuplicateObjects:r??!0,keepUndefined:l??!1,onAnchor:u,onTagObj:c,replacer:i,schema:this.schema,sourceObjects:d},h=de(e,p,g);return a&&C(h)&&(h.flow=!0),f(),h}createPair(e,t,n={}){let i=this.createNode(e,null,n),r=this.createNode(t,null,n);return new x(i,r)}delete(e){return Ye(this.contents)?this.contents.delete(e):!1}deleteIn(e){return Be(e)?this.contents==null?!1:(this.contents=null,!0):Ye(this.contents)?this.contents.deleteIn(e):!1}get(e,t){return C(this.contents)?this.contents.get(e,t):void 0}getIn(e,t){return Be(e)?!t&&N(this.contents)?this.contents.value:this.contents:C(this.contents)?this.contents.getIn(e,t):void 0}has(e){return C(this.contents)?this.contents.has(e):!1}hasIn(e){return Be(e)?this.contents!==void 0:C(this.contents)?this.contents.hasIn(e):!1}set(e,t){this.contents==null?this.contents=tt(this.schema,[e],t):Ye(this.contents)&&this.contents.set(e,t)}setIn(e,t){Be(e)?this.contents=t:this.contents==null?this.contents=tt(this.schema,Array.from(e),t):Ye(this.contents)&&this.contents.setIn(e,t)}setSchema(e,t={}){typeof e=="number"&&(e=String(e));let n;switch(e){case"1.1":this.directives?this.directives.yaml.version="1.1":this.directives=new le({version:"1.1"}),n={resolveKnownTags:!1,schema:"yaml-1.1"};break;case"1.2":case"next":this.directives?this.directives.yaml.version=e:this.directives=new le({version:e}),n={resolveKnownTags:!0,schema:"core"};break;case null:this.directives&&delete this.directives,n=null;break;default:{let i=JSON.stringify(e);throw new Error(`Expected '1.1', '1.2' or null as first argument, but found: ${i}`)}}if(t.schema instanceof Object)this.schema=t.schema;else if(n)this.schema=new ut(Object.assign(n,t));else throw new Error("With a null YAML version, the { schema: Schema } option is required")}toJS({json:e,jsonArg:t,mapAsMap:n,maxAliasCount:i,onAnchor:r,reviver:o}={}){let a={anchors:new Map,doc:this,keep:!e,mapAsMap:n===!0,mapKeyWarned:!1,maxAliasCount:typeof i=="number"?i:100},l=q(this.contents,t??"",a);if(typeof r=="function")for(let{count:c,res:p}of a.anchors.values())r(p,c);return typeof o=="function"?be(o,{"":l},"",l):l}toJSON(e,t){return this.toJS({json:!0,jsonArg:e,mapAsMap:!1,onAnchor:t})}toString(e={}){if(this.errors.length>0)throw new Error("Document with errors cannot be stringified");if("indent"in e&&(!Number.isInteger(e.indent)||Number(e.indent)<=0)){let t=JSON.stringify(e.indent);throw new Error(`"indent" option must be a positive integer, not ${t}`)}return Tn(this,e)}};function Ye(s){if(C(s))return!0;throw new Error("Expected a YAML collection as document contents")}var pt=class extends Error{constructor(e,t,n,i){super(),this.name=e,this.code=n,this.message=i,this.pos=t}},ne=class extends pt{constructor(e,t,n){super("YAMLParseError",e,t,n)}},ht=class extends pt{constructor(e,t,n){super("YAMLWarning",e,t,n)}},Ls=(s,e)=>t=>{if(t.pos[0]===-1)return;t.linePos=t.pos.map(a=>e.linePos(a));let{line:n,col:i}=t.linePos[0];t.message+=` at line ${n}, column ${i}`;let r=i-1,o=s.substring(e.lineStarts[n-1],e.lineStarts[n]).replace(/[\n\r]+$/,"");if(r>=60&&o.length>80){let a=Math.min(r-39,o.length-79);o="…"+o.substring(a),r-=a-1}if(o.length>80&&(o=o.substring(0,79)+"…"),n>1&&/^ *$/.test(o.substring(0,r))){let a=s.substring(e.lineStarts[n-2],e.lineStarts[n-1]);a.length>80&&(a=a.substring(0,79)+`…
+`),o=a+o}if(/[^ ]/.test(o)){let a=1,l=t.linePos[1];l?.line===n&&l.col>i&&(a=Math.max(1,Math.min(l.col-i,80-r)));let c=" ".repeat(r)+"^".repeat(a);t.message+=`:
+
+${o}
+${c}
+`}};function fe(s,{flow:e,indicator:t,next:n,offset:i,onError:r,parentIndent:o,startOnNewline:a}){let l=!1,c=a,p=a,u="",f="",d=!1,g=!1,h=null,m=null,b=null,w=null,S=null,A=null,E=null;for(let v of s)switch(g&&(v.type!=="space"&&v.type!=="newline"&&v.type!=="comma"&&r(v.offset,"MISSING_CHAR","Tags and anchors must be separated from the next token by white space"),g=!1),h&&(c&&v.type!=="comment"&&v.type!=="newline"&&r(h,"TAB_AS_INDENT","Tabs are not allowed as indentation"),h=null),v.type){case"space":!e&&(t!=="doc-start"||n?.type!=="flow-collection")&&v.source.includes("	")&&(h=v),p=!0;break;case"comment":{p||r(v,"MISSING_CHAR","Comments must be separated from other tokens by white space characters");let D=v.source.substring(1)||" ";u?u+=f+D:u=D,f="",c=!1;break}case"newline":c?u?u+=v.source:(!A||t!=="seq-item-ind")&&(l=!0):f+=v.source,c=!0,d=!0,(m||b)&&(w=v),p=!0;break;case"anchor":m&&r(v,"MULTIPLE_ANCHORS","A node can have at most one anchor"),v.source.endsWith(":")&&r(v.offset+v.source.length-1,"BAD_ALIAS","Anchor ending in : is ambiguous",!0),m=v,E??(E=v.offset),c=!1,p=!1,g=!0;break;case"tag":{b&&r(v,"MULTIPLE_TAGS","A node can have at most one tag"),b=v,E??(E=v.offset),c=!1,p=!1,g=!0;break}case t:(m||b)&&r(v,"BAD_PROP_ORDER",`Anchors and tags must be after the ${v.source} indicator`),A&&r(v,"UNEXPECTED_TOKEN",`Unexpected ${v.source} in ${e??"collection"}`),A=v,c=t==="seq-item-ind"||t==="explicit-key-ind",p=!1;break;case"comma":if(e){S&&r(v,"UNEXPECTED_TOKEN",`Unexpected , in ${e}`),S=v,c=!1,p=!1;break}default:r(v,"UNEXPECTED_TOKEN",`Unexpected ${v.type} token`),c=!1,p=!1}let O=s[s.length-1],I=O?O.offset+O.source.length:i;return g&&n&&n.type!=="space"&&n.type!=="newline"&&n.type!=="comma"&&(n.type!=="scalar"||n.source!=="")&&r(n.offset,"MISSING_CHAR","Tags and anchors must be separated from the next token by white space"),h&&(c&&h.indent<=o||n?.type==="block-map"||n?.type==="block-seq")&&r(h,"TAB_AS_INDENT","Tabs are not allowed as indentation"),{comma:S,found:A,spaceBefore:l,comment:u,hasNewline:d,anchor:m,tag:b,newlineAfterProp:w,end:I,start:E??I}}function Ae(s){if(!s)return null;switch(s.type){case"alias":case"scalar":case"double-quoted-scalar":case"single-quoted-scalar":if(s.source.includes(`
+`))return!0;if(s.end){for(let e of s.end)if(e.type==="newline")return!0}return!1;case"flow-collection":for(let e of s.items){for(let t of e.start)if(t.type==="newline")return!0;if(e.sep){for(let t of e.sep)if(t.type==="newline")return!0}if(Ae(e.key)||Ae(e.value))return!0}return!1;default:return!0}}function dt(s,e,t){if(e?.type==="flow-collection"){let n=e.end[0];n.indent===s&&(n.source==="]"||n.source==="}")&&Ae(e)&&t(n,"BAD_INDENT","Flow end indicator should be more indented than parent",!0)}}function Qt(s,e,t){let{uniqueKeys:n}=s.options;if(n===!1)return!1;let i=typeof n=="function"?n:(r,o)=>r===o||N(r)&&N(o)&&r.value===o.value;return e.some(r=>i(r.key,t))}var Cn="All mapping items must start at the same column";function In({composeNode:s,composeEmptyNode:e},t,n,i,r){let o=r?.nodeClass??$,a=new o(t.schema);t.atRoot&&(t.atRoot=!1);let l=n.offset,c=null;for(let p of n.items){let{start:u,key:f,sep:d,value:g}=p,h=fe(u,{indicator:"explicit-key-ind",next:f??d?.[0],offset:l,onError:i,parentIndent:n.indent,startOnNewline:!0}),m=!h.found;if(m){if(f&&(f.type==="block-seq"?i(l,"BLOCK_AS_IMPLICIT_KEY","A block sequence may not be used as an implicit map key"):"indent"in f&&f.indent!==n.indent&&i(l,"BAD_INDENT",Cn)),!h.anchor&&!h.tag&&!d){c=h.end,h.comment&&(a.comment?a.comment+=`
+`+h.comment:a.comment=h.comment);continue}(h.newlineAfterProp||Ae(f))&&i(f??u[u.length-1],"MULTILINE_IMPLICIT_KEY","Implicit keys need to be on a single line")}else h.found?.indent!==n.indent&&i(l,"BAD_INDENT",Cn);t.atKey=!0;let b=h.end,w=f?s(t,f,h,i):e(t,b,u,null,h,i);t.schema.compat&&dt(n.indent,f,i),t.atKey=!1,Qt(t,a.items,w)&&i(b,"DUPLICATE_KEY","Map keys must be unique");let S=fe(d??[],{indicator:"map-value-ind",next:g,offset:w.range[2],onError:i,parentIndent:n.indent,startOnNewline:!f||f.type==="block-scalar"});if(l=S.end,S.found){m&&(g?.type==="block-map"&&!S.hasNewline&&i(l,"BLOCK_AS_IMPLICIT_KEY","Nested mappings are not allowed in compact mappings"),t.options.strict&&h.start<S.found.offset-1024&&i(w.range,"KEY_OVER_1024_CHARS","The : indicator must be at most 1024 chars after the start of an implicit block mapping key"));let A=g?s(t,g,S,i):e(t,l,d,null,S,i);t.schema.compat&&dt(n.indent,g,i),l=A.range[2];let E=new x(w,A);t.options.keepSourceTokens&&(E.srcToken=p),a.items.push(E)}else{m&&i(w.range,"MISSING_CHAR","Implicit map keys need to be followed by map values"),S.comment&&(w.comment?w.comment+=`
+`+S.comment:w.comment=S.comment);let A=new x(w);t.options.keepSourceTokens&&(A.srcToken=p),a.items.push(A)}}return c&&c<l&&i(c,"IMPOSSIBLE","Map comment with trailing content"),a.range=[n.offset,l,c??l],a}function _n({composeNode:s,composeEmptyNode:e},t,n,i,r){let o=r?.nodeClass??K,a=new o(t.schema);t.atRoot&&(t.atRoot=!1),t.atKey&&(t.atKey=!1);let l=n.offset,c=null;for(let{start:p,value:u}of n.items){let f=fe(p,{indicator:"seq-item-ind",next:u,offset:l,onError:i,parentIndent:n.indent,startOnNewline:!0});if(!f.found)if(f.anchor||f.tag||u)u?.type==="block-seq"?i(f.end,"BAD_INDENT","All sequence items must start at the same column"):i(l,"MISSING_CHAR","Sequence item without - indicator");else{c=f.end,f.comment&&(a.comment=f.comment);continue}let d=u?s(t,u,f,i):e(t,f.end,p,null,f,i);t.schema.compat&&dt(n.indent,u,i),l=d.range[2],a.items.push(d)}return a.range=[n.offset,l,c??l],a}function ue(s,e,t,n){let i="";if(s){let r=!1,o="";for(let a of s){let{source:l,type:c}=a;switch(c){case"space":r=!0;break;case"comment":{t&&!r&&n(a,"MISSING_CHAR","Comments must be separated from other tokens by white space characters");let p=l.substring(1)||" ";i?i+=o+p:i=p,o="";break}case"newline":i&&(o+=l),r=!0;break;default:n(a,"UNEXPECTED_TOKEN",`Unexpected ${c} at node end`)}e+=l.length}}return{comment:i,offset:e}}var Ts="Block collections are not allowed within flow collections",Cs=s=>s&&(s.type==="block-map"||s.type==="block-seq");function xn({composeNode:s,composeEmptyNode:e},t,n,i,r){let o=n.start.source==="{",a=o?"flow map":"flow sequence",l=r?.nodeClass??(o?$:K),c=new l(t.schema);c.flow=!0;let p=t.atRoot;p&&(t.atRoot=!1),t.atKey&&(t.atKey=!1);let u=n.offset+n.start.source.length;for(let m=0;m<n.items.length;++m){let b=n.items[m],{start:w,key:S,sep:A,value:E}=b,O=fe(w,{flow:a,indicator:"explicit-key-ind",next:S??A?.[0],offset:u,onError:i,parentIndent:n.indent,startOnNewline:!1});if(!O.found){if(!O.anchor&&!O.tag&&!A&&!E){m===0&&O.comma?i(O.comma,"UNEXPECTED_TOKEN",`Unexpected , in ${a}`):m<n.items.length-1&&i(O.start,"UNEXPECTED_TOKEN",`Unexpected empty item in ${a}`),O.comment&&(c.comment?c.comment+=`
+`+O.comment:c.comment=O.comment),u=O.end;continue}!o&&t.options.strict&&Ae(S)&&i(S,"MULTILINE_IMPLICIT_KEY","Implicit keys of flow sequence pairs need to be on a single line")}if(m===0)O.comma&&i(O.comma,"UNEXPECTED_TOKEN",`Unexpected , in ${a}`);else if(O.comma||i(O.start,"MISSING_CHAR",`Missing , between ${a} items`),O.comment){let I="";e:for(let v of w)switch(v.type){case"comma":case"space":break;case"comment":I=v.source.substring(1);break e;default:break e}if(I){let v=c.items[c.items.length-1];L(v)&&(v=v.value??v.key),v.comment?v.comment+=`
+`+I:v.comment=I,O.comment=O.comment.substring(I.length+1)}}if(!o&&!A&&!O.found){let I=E?s(t,E,O,i):e(t,O.end,A,null,O,i);c.items.push(I),u=I.range[2],Cs(E)&&i(I.range,"BLOCK_IN_FLOW",Ts)}else{t.atKey=!0;let I=O.end,v=S?s(t,S,O,i):e(t,I,w,null,O,i);Cs(S)&&i(v.range,"BLOCK_IN_FLOW",Ts),t.atKey=!1;let D=fe(A??[],{flow:a,indicator:"map-value-ind",next:E,offset:v.range[2],onError:i,parentIndent:n.indent,startOnNewline:!1});if(D.found){if(!o&&!O.found&&t.options.strict){if(A)for(let B of A){if(B===D.found)break;if(B.type==="newline"){i(B,"MULTILINE_IMPLICIT_KEY","Implicit keys of flow sequence pairs need to be on a single line");break}}O.start<D.found.offset-1024&&i(D.found,"KEY_OVER_1024_CHARS","The : indicator must be at most 1024 chars after the start of an implicit flow sequence key")}}else E&&("source"in E&&E.source?.[0]===":"?i(E,"MISSING_CHAR",`Missing space after : in ${a}`):i(D.start,"MISSING_CHAR",`Missing , or : between ${a} items`));let we=E?s(t,E,D,i):D.found?e(t,D.end,A,null,D,i):null;we?Cs(E)&&i(we.range,"BLOCK_IN_FLOW",Ts):D.comment&&(v.comment?v.comment+=`
+`+D.comment:v.comment=D.comment);let Pe=new x(v,we);if(t.options.keepSourceTokens&&(Pe.srcToken=b),o){let B=c;Qt(t,B.items,v)&&i(I,"DUPLICATE_KEY","Map keys must be unique"),B.items.push(Pe)}else{let B=new $(t.schema);B.flow=!0,B.items.push(Pe);let en=(we??v).range;B.range=[v.range[0],en[1],en[2]],c.items.push(B)}u=we?we.range[2]:D.end}}let f=o?"}":"]",[d,...g]=n.end,h=u;if(d?.source===f)h=d.offset+d.source.length;else{let m=a[0].toUpperCase()+a.substring(1),b=p?`${m} must end with a ${f}`:`${m} in block collection must be sufficiently indented and end with a ${f}`;i(u,p?"MISSING_CHAR":"BAD_INDENT",b),d&&d.source.length!==1&&g.unshift(d)}if(g.length>0){let m=ue(g,h,t.options.strict,i);m.comment&&(c.comment?c.comment+=`
+`+m.comment:c.comment=m.comment),c.range=[n.offset,h,m.offset]}else c.range=[n.offset,h,h];return c}function Is(s,e,t,n,i,r){let o=t.type==="block-map"?In(s,e,t,n,r):t.type==="block-seq"?_n(s,e,t,n,r):xn(s,e,t,n,r),a=o.constructor;return i==="!"||i===a.tagName?(o.tag=a.tagName,o):(i&&(o.tag=i),o)}function Mn(s,e,t,n,i){let r=n.tag,o=r?e.directives.tagName(r.source,f=>i(r,"TAG_RESOLVE_FAILED",f)):null;if(t.type==="block-seq"){let{anchor:f,newlineAfterProp:d}=n,g=f&&r?f.offset>r.offset?f:r:f??r;g&&(!d||d.offset<g.offset)&&i(g,"MISSING_CHAR","Missing newline after block sequence props")}let a=t.type==="block-map"?"map":t.type==="block-seq"?"seq":t.start.source==="{"?"map":"seq";if(!r||!o||o==="!"||o===$.tagName&&a==="map"||o===K.tagName&&a==="seq")return Is(s,e,t,i,o);let l=e.schema.tags.find(f=>f.tag===o&&f.collection===a);if(!l){let f=e.schema.knownTags[o];if(f?.collection===a)e.schema.tags.push(Object.assign({},f,{default:!1})),l=f;else return f?i(r,"BAD_COLLECTION_TYPE",`${f.tag} used for ${a} collection, but expects ${f.collection??"scalar"}`,!0):i(r,"TAG_RESOLVE_FAILED",`Unresolved tag: ${o}`,!0),Is(s,e,t,i,o)}let c=Is(s,e,t,i,o,l),p=l.resolve?.(c,f=>i(r,"TAG_RESOLVE_FAILED",f),e.options)??c,u=T(p)?p:new k(p);return u.range=c.range,u.tag=o,l?.format&&(u.format=l.format),u}function _s(s,e,t){let n=e.offset,i=Oi(e,s.options.strict,t);if(!i)return{value:"",type:null,comment:"",range:[n,n,n]};let r=i.mode===">"?k.BLOCK_FOLDED:k.BLOCK_LITERAL,o=e.source?Li(e.source):[],a=o.length;for(let h=o.length-1;h>=0;--h){let m=o[h][1];if(m===""||m==="\r")a=h;else break}if(a===0){let h=i.chomp==="+"&&o.length>0?`
+`.repeat(Math.max(1,o.length-1)):"",m=n+i.length;return e.source&&(m+=e.source.length),{value:h,type:r,comment:i.comment,range:[n,m,m]}}let l=e.indent+i.indent,c=e.offset+i.length,p=0;for(let h=0;h<a;++h){let[m,b]=o[h];if(b===""||b==="\r")i.indent===0&&m.length>l&&(l=m.length);else{m.length<l&&t(c+m.length,"MISSING_CHAR","Block scalars with more-indented leading empty lines must use an explicit indentation indicator"),i.indent===0&&(l=m.length),p=h,l===0&&!s.atRoot&&t(c,"BAD_INDENT","Block scalar values in collections must be indented");break}c+=m.length+b.length+1}for(let h=o.length-1;h>=a;--h)o[h][0].length>l&&(a=h+1);let u="",f="",d=!1;for(let h=0;h<p;++h)u+=o[h][0].slice(l)+`
+`;for(let h=p;h<a;++h){let[m,b]=o[h];c+=m.length+b.length+1;let w=b[b.length-1]==="\r";if(w&&(b=b.slice(0,-1)),b&&m.length<l){let A=`Block scalar lines must not be less indented than their ${i.indent?"explicit indentation indicator":"first line"}`;t(c-b.length-(w?2:1),"BAD_INDENT",A),m=""}r===k.BLOCK_LITERAL?(u+=f+m.slice(l)+b,f=`
+`):m.length>l||b[0]==="	"?(f===" "?f=`
+`:!d&&f===`
+`&&(f=`
+
+`),u+=f+m.slice(l)+b,f=`
+`,d=!0):b===""?f===`
+`?u+=`
+`:f=`
+`:(u+=f+b,f=" ",d=!1)}switch(i.chomp){case"-":break;case"+":for(let h=a;h<o.length;++h)u+=`
+`+o[h][0].slice(l);u[u.length-1]!==`
+`&&(u+=`
+`);break;default:u+=`
+`}let g=n+i.length+e.source.length;return{value:u,type:r,comment:i.comment,range:[n,g,g]}}function Oi({offset:s,props:e},t,n){if(e[0].type!=="block-scalar-header")return n(e[0],"IMPOSSIBLE","Block scalar header not found"),null;let{source:i}=e[0],r=i[0],o=0,a="",l=-1;for(let f=1;f<i.length;++f){let d=i[f];if(!a&&(d==="-"||d==="+"))a=d;else{let g=Number(d);!o&&g?o=g:l===-1&&(l=s+f)}}l!==-1&&n(l,"UNEXPECTED_TOKEN",`Block scalar header includes extra characters: ${i}`);let c=!1,p="",u=i.length;for(let f=1;f<e.length;++f){let d=e[f];switch(d.type){case"space":c=!0;case"newline":u+=d.source.length;break;case"comment":t&&!c&&n(d,"MISSING_CHAR","Comments must be separated from other tokens by white space characters"),u+=d.source.length,p=d.source.substring(1);break;case"error":n(d,"UNEXPECTED_TOKEN",d.message),u+=d.source.length;break;default:{let g=`Unexpected token in block scalar header: ${d.type}`;n(d,"UNEXPECTED_TOKEN",g);let h=d.source;h&&typeof h=="string"&&(u+=h.length)}}}return{mode:r,indent:o,chomp:a,comment:p,length:u}}function Li(s){let e=s.split(/\n( *)/),t=e[0],n=t.match(/^( *)/),r=[n?.[1]?[n[1],t.slice(n[1].length)]:["",t]];for(let o=1;o<e.length;o+=2)r.push([e[o],e[o+1]]);return r}function xs(s,e,t){let{offset:n,type:i,source:r,end:o}=s,a,l,c=(f,d,g)=>t(n+f,d,g);switch(i){case"scalar":a=k.PLAIN,l=Ti(r,c);break;case"single-quoted-scalar":a=k.QUOTE_SINGLE,l=Ci(r,c);break;case"double-quoted-scalar":a=k.QUOTE_DOUBLE,l=Ii(r,c);break;default:return t(s,"UNEXPECTED_TOKEN",`Expected a flow scalar value, but found: ${i}`),{value:"",type:null,comment:"",range:[n,n+r.length,n+r.length]}}let p=n+r.length,u=ue(o,p,e,t);return{value:l,type:a,comment:u.comment,range:[n,p,u.offset]}}function Ti(s,e){let t="";switch(s[0]){case"	":t="a tab character";break;case",":t="flow indicator character ,";break;case"%":t="directive indicator character %";break;case"|":case">":{t=`block scalar indicator ${s[0]}`;break}case"@":case"`":{t=`reserved character ${s[0]}`;break}}return t&&e(0,"BAD_SCALAR_START",`Plain value cannot start with ${t}`),Pn(s)}function Ci(s,e){return(s[s.length-1]!=="'"||s.length===1)&&e(s.length,"MISSING_CHAR","Missing closing 'quote"),Pn(s.slice(1,-1)).replace(/''/g,"'")}function Pn(s){let e=/(.*?)\r?\n/sy,t=e.exec(s);if(!t)return s;let n,i;try{n=new RegExp("(?<![ 	])[ 	]+$"),i=new RegExp("^[ 	]+|(?<![ 	])[ 	]+$","g")}catch{n=/[ \t]+$/,i=/^[ \t]+|[ \t]+$/g}let r=t[1].replace(n,""),o=" ",a=e.lastIndex;for(;t=e.exec(s);){let c=t[1].replace(i,"");c===""?o===`
+`?r+=o:o=`
+`:(r+=o+c,o=" "),a=e.lastIndex}let l=/[ \t]*(.*)/sy;return l.lastIndex=a,t=l.exec(s),r+o+(t?.[1]??"")}function Ii(s,e){let t="";for(let n=1;n<s.length-1;++n){let i=s[n];if(!(i==="\r"&&s[n+1]===`
+`))if(i===`
+`){let{fold:r,offset:o}=_i(s,n);t+=r,n=o}else if(i==="\\"){let r=s[++n],o=xi[r];if(o)t+=o;else if(r===`
+`)for(r=s[n+1];r===" "||r==="	";)r=s[++n+1];else if(r==="\r"&&s[n+1]===`
+`)for(r=s[++n+1];r===" "||r==="	";)r=s[++n+1];else if(r==="x"||r==="u"||r==="U"){let a=r==="x"?2:r==="u"?4:8;t+=Mi(s,n+1,a,e),n+=a}else{let a=s.substr(n-1,2);e(n-1,"BAD_DQ_ESCAPE",`Invalid escape sequence ${a}`),t+=a}}else if(i===" "||i==="	"){let r=n,o=s[n+1];for(;o===" "||o==="	";)o=s[++n+1];o!==`
+`&&!(o==="\r"&&s[n+2]===`
+`)&&(t+=n>r?s.slice(r,n+1):i)}else t+=i}return(s[s.length-1]!=='"'||s.length===1)&&e(s.length,"MISSING_CHAR",'Missing closing "quote'),t}function _i(s,e){let t="",n=s[e+1];for(;(n===" "||n==="	"||n===`
+`||n==="\r")&&!(n==="\r"&&s[e+2]!==`
+`);)n===`
+`&&(t+=`
+`),e+=1,n=s[e+1];return t||(t=" "),{fold:t,offset:e}}var xi={0:"\0",a:"\x07",b:"\b",e:"\x1B",f:"\f",n:`
+`,r:"\r",t:"	",v:"\v",N:"",_:" ",L:"\u2028",P:"\u2029"," ":" ",'"':'"',"/":"/","\\":"\\","	":"	"};function Mi(s,e,t,n){let i=s.substr(e,t),o=i.length===t&&/^[0-9a-fA-F]+$/.test(i)?parseInt(i,16):NaN;try{return String.fromCodePoint(o)}catch{let a=s.substr(e-2,t+2);return n(e-2,"BAD_DQ_ESCAPE",`Invalid escape sequence ${a}`),a}}function Ms(s,e,t,n){let{value:i,type:r,comment:o,range:a}=e.type==="block-scalar"?_s(s,e,n):xs(e,s.options.strict,n),l=t?s.directives.tagName(t.source,u=>n(t,"TAG_RESOLVE_FAILED",u)):null,c;s.options.stringKeys&&s.atKey?c=s.schema[W]:l?c=Pi(s.schema,i,l,t,n):e.type==="scalar"?c=$i(s,i,e,n):c=s.schema[W];let p;try{let u=c.resolve(i,f=>n(t??e,"TAG_RESOLVE_FAILED",f),s.options);p=N(u)?u:new k(u)}catch(u){let f=u instanceof Error?u.message:String(u);n(t??e,"TAG_RESOLVE_FAILED",f),p=new k(i)}return p.range=a,p.source=i,r&&(p.type=r),l&&(p.tag=l),c.format&&(p.format=c.format),o&&(p.comment=o),p}function Pi(s,e,t,n,i){if(t==="!")return s[W];let r=[];for(let a of s.tags)if(!a.collection&&a.tag===t)if(a.default&&a.test)r.push(a);else return a;for(let a of r)if(a.test?.test(e))return a;let o=s.knownTags[t];return o&&!o.collection?(s.tags.push(Object.assign({},o,{default:!1,test:void 0})),o):(i(n,"TAG_RESOLVE_FAILED",`Unresolved tag: ${t}`,t!=="tag:yaml.org,2002:str"),s[W])}function $i({atKey:s,directives:e,schema:t},n,i,r){let o=t.tags.find(a=>(a.default===!0||s&&a.default==="key")&&a.test?.test(n))||t[W];if(t.compat){let a=t.compat.find(l=>l.default&&l.test?.test(n))??t[W];if(o.tag!==a.tag){let l=e.tagString(o.tag),c=e.tagString(a.tag),p=`Value may be parsed as either ${l} or ${c}`;r(i,"TAG_RESOLVE_FAILED",p,!0)}}return o}function $n(s,e,t){if(e){t??(t=e.length);for(let n=t-1;n>=0;--n){let i=e[n];switch(i.type){case"space":case"comment":case"newline":s-=i.source.length;continue}for(i=e[++n];i?.type==="space";)s+=i.source.length,i=e[++n];break}}return s}var ji={composeNode:Ps,composeEmptyNode:zt};function Ps(s,e,t,n){let i=s.atKey,{spaceBefore:r,comment:o,anchor:a,tag:l}=t,c,p=!0;switch(e.type){case"alias":c=Di(s,e,n),(a||l)&&n(e,"ALIAS_PROPS","An alias node must not specify any properties");break;case"scalar":case"single-quoted-scalar":case"double-quoted-scalar":case"block-scalar":c=Ms(s,e,l,n),a&&(c.anchor=a.source.substring(1));break;case"block-map":case"block-seq":case"flow-collection":try{c=Mn(ji,s,e,t,n),a&&(c.anchor=a.source.substring(1))}catch(u){let f=u instanceof Error?u.message:String(u);n(e,"RESOURCE_EXHAUSTION",f)}break;default:{let u=e.type==="error"?e.message:`Unsupported token (type: ${e.type})`;n(e,"UNEXPECTED_TOKEN",u),p=!1}}return c??(c=zt(s,e.offset,void 0,null,t,n)),a&&c.anchor===""&&n(a,"BAD_ALIAS","Anchor cannot be an empty string"),i&&s.options.stringKeys&&(!N(c)||typeof c.value!="string"||c.tag&&c.tag!=="tag:yaml.org,2002:str")&&n(l??e,"NON_STRING_KEY","With stringKeys, all keys must be strings"),r&&(c.spaceBefore=!0),o&&(e.type==="scalar"&&e.source===""?c.comment=o:c.commentBefore=o),s.options.keepSourceTokens&&p&&(c.srcToken=e),c}function zt(s,e,t,n,{spaceBefore:i,comment:r,anchor:o,tag:a,end:l},c){let p={type:"scalar",offset:$n(e,t,n),indent:-1,source:""},u=Ms(s,p,a,c);return o&&(u.anchor=o.source.substring(1),u.anchor===""&&c(o,"BAD_ALIAS","Anchor cannot be an empty string")),i&&(u.spaceBefore=!0),r&&(u.comment=r,u.range[2]=l),u}function Di({options:s},{offset:e,source:t,end:n},i){let r=new he(t.substring(1));r.source===""&&i(e,"BAD_ALIAS","Alias cannot be an empty string"),r.source.endsWith(":")&&i(e+t.length-1,"BAD_ALIAS","Alias ending in : is ambiguous",!0);let o=e+t.length,a=ue(n,o,s.strict,i);return r.range=[e,o,a.offset],a.comment&&(r.comment=a.comment),r}function jn(s,e,{offset:t,start:n,value:i,end:r},o){let a=Object.assign({_directives:e},s),l=new Ne(void 0,a),c={atKey:!1,atRoot:!0,directives:l.directives,options:l.options,schema:l.schema},p=fe(n,{indicator:"doc-start",next:i??r?.[0],offset:t,onError:o,parentIndent:0,startOnNewline:!0});p.found&&(l.directives.docStart=!0,i&&(i.type==="block-map"||i.type==="block-seq")&&!p.hasNewline&&o(p.end,"MISSING_CHAR","Block collection cannot start on same line with directives-end marker")),l.contents=i?Ps(c,i,p,o):zt(c,p.end,n,null,p,o);let u=l.contents.range[2],f=ue(r,u,!1,o);return f.comment&&(l.comment=f.comment),l.range=[t,u,f.offset],l}function mt(s){if(typeof s=="number")return[s,s+1];if(Array.isArray(s))return s.length===2?s:[s[0],s[1]];let{offset:e,source:t}=s;return[e,e+(typeof t=="string"?t.length:1)]}function Dn(s){let e="",t=!1,n=!1;for(let i=0;i<s.length;++i){let r=s[i];switch(r[0]){case"#":e+=(e===""?"":n?`
+
+`:`
+`)+(r.substring(1)||" "),t=!0,n=!1;break;case"%":s[i+1]?.[0]!=="#"&&(i+=1),t=!1;break;default:t||(n=!0),t=!1}}return{comment:e,afterEmptyLine:n}}var gt=class{constructor(e={}){this.doc=null,this.atDirectives=!1,this.prelude=[],this.errors=[],this.warnings=[],this.onError=(t,n,i,r)=>{let o=mt(t);r?this.warnings.push(new ht(o,n,i)):this.errors.push(new ne(o,n,i))},this.directives=new le({version:e.version||"1.2"}),this.options=e}decorate(e,t){let{comment:n,afterEmptyLine:i}=Dn(this.prelude);if(n){let r=e.contents;if(t)e.comment=e.comment?`${e.comment}
+${n}`:n;else if(i||e.directives.docStart||!r)e.commentBefore=n;else if(C(r)&&!r.flow&&r.items.length>0){let o=r.items[0];L(o)&&(o=o.key);let a=o.commentBefore;o.commentBefore=a?`${n}
+${a}`:n}else{let o=r.commentBefore;r.commentBefore=o?`${n}
+${o}`:n}}if(t){for(let r=0;r<this.errors.length;++r)e.errors.push(this.errors[r]);for(let r=0;r<this.warnings.length;++r)e.warnings.push(this.warnings[r])}else e.errors=this.errors,e.warnings=this.warnings;this.prelude=[],this.errors=[],this.warnings=[]}streamInfo(){return{comment:Dn(this.prelude).comment,directives:this.directives,errors:this.errors,warnings:this.warnings}}*compose(e,t=!1,n=-1){for(let i of e)yield*this.next(i);yield*this.end(t,n)}*next(e){switch(e.type){case"directive":this.directives.add(e.source,(t,n,i)=>{let r=mt(e);r[0]+=t,this.onError(r,"BAD_DIRECTIVE",n,i)}),this.prelude.push(e.source),this.atDirectives=!0;break;case"document":{let t=jn(this.options,this.directives,e,this.onError);this.atDirectives&&!t.directives.docStart&&this.onError(e,"MISSING_CHAR","Missing directives-end/doc-start indicator line"),this.decorate(t,!1),this.doc&&(yield this.doc),this.doc=t,this.atDirectives=!1;break}case"byte-order-mark":case"space":break;case"comment":case"newline":this.prelude.push(e.source);break;case"error":{let t=e.source?`${e.message}: ${JSON.stringify(e.source)}`:e.message,n=new ne(mt(e),"UNEXPECTED_TOKEN",t);this.atDirectives||!this.doc?this.errors.push(n):this.doc.errors.push(n);break}case"doc-end":{if(!this.doc){let n="Unexpected doc-end without preceding document";this.errors.push(new ne(mt(e),"UNEXPECTED_TOKEN",n));break}this.doc.directives.docEnd=!0;let t=ue(e.end,e.offset+e.source.length,this.doc.options.strict,this.onError);if(this.decorate(this.doc,!0),t.comment){let n=this.doc.comment;this.doc.comment=n?`${n}
+${t.comment}`:t.comment}this.doc.range[2]=t.offset;break}default:this.errors.push(new ne(mt(e),"UNEXPECTED_TOKEN",`Unsupported token ${e.type}`))}}*end(e=!1,t=-1){if(this.doc)this.decorate(this.doc,!0),yield this.doc,this.doc=null;else if(e){let n=Object.assign({_directives:this.directives},this.options),i=new Ne(void 0,n);this.atDirectives&&this.onError(t,"MISSING_CHAR","Missing directives-end indicator line"),i.range=[0,t,t],this.decorate(i,!1),yield i}}};var $s=Symbol("break visit"),Bi=Symbol("skip children"),Bn=Symbol("remove item");function _e(s,e){"type"in s&&s.type==="document"&&(s={start:s.start,value:s.value}),qn(Object.freeze([]),s,e)}_e.BREAK=$s;_e.SKIP=Bi;_e.REMOVE=Bn;_e.itemAtPath=(s,e)=>{let t=s;for(let[n,i]of e){let r=t?.[n];if(r&&"items"in r)t=r.items[i];else return}return t};_e.parentCollection=(s,e)=>{let t=_e.itemAtPath(s,e.slice(0,-1)),n=e[e.length-1][0],i=t?.[n];if(i&&"items"in i)return i;throw new Error("Parent collection not found")};function qn(s,e,t){let n=t(e,s);if(typeof n=="symbol")return n;for(let i of["key","value"]){let r=e[i];if(r&&"items"in r){for(let o=0;o<r.items.length;++o){let a=qn(Object.freeze(s.concat([[i,o]])),r.items[o],t);if(typeof a=="number")o=a-1;else{if(a===$s)return $s;a===Bn&&(r.items.splice(o,1),o-=1)}}typeof n=="function"&&i==="key"&&(n=n(e,s))}}return typeof n=="function"?n(e,s):n}var js="\uFEFF",Ds="",Bs="",Xt="";function Rn(s){switch(s){case js:return"byte-order-mark";case Ds:return"doc-mode";case Bs:return"flow-error-end";case Xt:return"scalar";case"---":return"doc-start";case"...":return"doc-end";case"":case`
+`:case`\r
+`:return"newline";case"-":return"seq-item-ind";case"?":return"explicit-key-ind";case":":return"map-value-ind";case"{":return"flow-map-start";case"}":return"flow-map-end";case"[":return"flow-seq-start";case"]":return"flow-seq-end";case",":return"comma"}switch(s[0]){case" ":case"	":return"space";case"#":return"comment";case"%":return"directive-line";case"*":return"alias";case"&":return"anchor";case"!":return"tag";case"'":return"single-quoted-scalar";case'"':return"double-quoted-scalar";case"|":case">":return"block-scalar-header"}return null}function ie(s){switch(s){case void 0:case" ":case`
+`:case"\r":case"	":return!0;default:return!1}}var Kn=new Set("0123456789ABCDEFabcdef"),Ri=new Set("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-#;/?:@&=+$_.!~*'()"),Zt=new Set(",[]{}"),Ki=new Set(` ,[]{}
+\r	`),qs=s=>!s||Ki.has(s),yt=class{constructor(){this.atEnd=!1,this.blockScalarIndent=-1,this.blockScalarKeep=!1,this.buffer="",this.flowKey=!1,this.flowLevel=0,this.indentNext=0,this.indentValue=0,this.lineEndPos=null,this.next=null,this.pos=0}*lex(e,t=!1){if(e){if(typeof e!="string")throw TypeError("source is not a string");this.buffer=this.buffer?this.buffer+e:e,this.lineEndPos=null}this.atEnd=!t;let n=this.next??"stream";for(;n&&(t||this.hasChars(1));)n=yield*this.parseNext(n)}atLineEnd(){let e=this.pos,t=this.buffer[e];for(;t===" "||t==="	";)t=this.buffer[++e];return!t||t==="#"||t===`
+`?!0:t==="\r"?this.buffer[e+1]===`
+`:!1}charAt(e){return this.buffer[this.pos+e]}continueScalar(e){let t=this.buffer[e];if(this.indentNext>0){let n=0;for(;t===" ";)t=this.buffer[++n+e];if(t==="\r"){let i=this.buffer[n+e+1];if(i===`
+`||!i&&!this.atEnd)return e+n+1}return t===`
+`||n>=this.indentNext||!t&&!this.atEnd?e+n:-1}if(t==="-"||t==="."){let n=this.buffer.substr(e,3);if((n==="---"||n==="...")&&ie(this.buffer[e+3]))return-1}return e}getLine(){let e=this.lineEndPos;return(typeof e!="number"||e!==-1&&e<this.pos)&&(e=this.buffer.indexOf(`
+`,this.pos),this.lineEndPos=e),e===-1?this.atEnd?this.buffer.substring(this.pos):null:(this.buffer[e-1]==="\r"&&(e-=1),this.buffer.substring(this.pos,e))}hasChars(e){return this.pos+e<=this.buffer.length}setNext(e){return this.buffer=this.buffer.substring(this.pos),this.pos=0,this.lineEndPos=null,this.next=e,null}peek(e){return this.buffer.substr(this.pos,e)}*parseNext(e){switch(e){case"stream":return yield*this.parseStream();case"line-start":return yield*this.parseLineStart();case"block-start":return yield*this.parseBlockStart();case"doc":return yield*this.parseDocument();case"flow":return yield*this.parseFlowCollection();case"quoted-scalar":return yield*this.parseQuotedScalar();case"block-scalar":return yield*this.parseBlockScalar();case"plain-scalar":return yield*this.parsePlainScalar()}}*parseStream(){let e=this.getLine();if(e===null)return this.setNext("stream");if(e[0]===js&&(yield*this.pushCount(1),e=e.substring(1)),e[0]==="%"){let t=e.length,n=e.indexOf("#");for(;n!==-1;){let r=e[n-1];if(r===" "||r==="	"){t=n-1;break}else n=e.indexOf("#",n+1)}for(;;){let r=e[t-1];if(r===" "||r==="	")t-=1;else break}let i=(yield*this.pushCount(t))+(yield*this.pushSpaces(!0));return yield*this.pushCount(e.length-i),this.pushNewline(),"stream"}if(this.atLineEnd()){let t=yield*this.pushSpaces(!0);return yield*this.pushCount(e.length-t),yield*this.pushNewline(),"stream"}return yield Ds,yield*this.parseLineStart()}*parseLineStart(){let e=this.charAt(0);if(!e&&!this.atEnd)return this.setNext("line-start");if(e==="-"||e==="."){if(!this.atEnd&&!this.hasChars(4))return this.setNext("line-start");let t=this.peek(3);if((t==="---"||t==="...")&&ie(this.charAt(3)))return yield*this.pushCount(3),this.indentValue=0,this.indentNext=0,t==="---"?"doc":"stream"}return this.indentValue=yield*this.pushSpaces(!1),this.indentNext>this.indentValue&&!ie(this.charAt(1))&&(this.indentNext=this.indentValue),yield*this.parseBlockStart()}*parseBlockStart(){let[e,t]=this.peek(2);if(!t&&!this.atEnd)return this.setNext("block-start");if((e==="-"||e==="?"||e===":")&&ie(t)){let n=(yield*this.pushCount(1))+(yield*this.pushSpaces(!0));return this.indentNext=this.indentValue+1,this.indentValue+=n,"block-start"}return"doc"}*parseDocument(){yield*this.pushSpaces(!0);let e=this.getLine();if(e===null)return this.setNext("doc");let t=yield*this.pushIndicators();switch(e[t]){case"#":yield*this.pushCount(e.length-t);case void 0:return yield*this.pushNewline(),yield*this.parseLineStart();case"{":case"[":return yield*this.pushCount(1),this.flowKey=!1,this.flowLevel=1,"flow";case"}":case"]":return yield*this.pushCount(1),"doc";case"*":return yield*this.pushUntil(qs),"doc";case'"':case"'":return yield*this.parseQuotedScalar();case"|":case">":return t+=yield*this.parseBlockScalarHeader(),t+=yield*this.pushSpaces(!0),yield*this.pushCount(e.length-t),yield*this.pushNewline(),yield*this.parseBlockScalar();default:return yield*this.parsePlainScalar()}}*parseFlowCollection(){let e,t,n=-1;do e=yield*this.pushNewline(),e>0?(t=yield*this.pushSpaces(!1),this.indentValue=n=t):t=0,t+=yield*this.pushSpaces(!0);while(e+t>0);let i=this.getLine();if(i===null)return this.setNext("flow");if((n!==-1&&n<this.indentNext&&i[0]!=="#"||n===0&&(i.startsWith("---")||i.startsWith("..."))&&ie(i[3]))&&!(n===this.indentNext-1&&this.flowLevel===1&&(i[0]==="]"||i[0]==="}")))return this.flowLevel=0,yield Bs,yield*this.parseLineStart();let r=0;for(;i[r]===",";)r+=yield*this.pushCount(1),r+=yield*this.pushSpaces(!0),this.flowKey=!1;switch(r+=yield*this.pushIndicators(),i[r]){case void 0:return"flow";case"#":return yield*this.pushCount(i.length-r),"flow";case"{":case"[":return yield*this.pushCount(1),this.flowKey=!1,this.flowLevel+=1,"flow";case"}":case"]":return yield*this.pushCount(1),this.flowKey=!0,this.flowLevel-=1,this.flowLevel?"flow":"doc";case"*":return yield*this.pushUntil(qs),"flow";case'"':case"'":return this.flowKey=!0,yield*this.parseQuotedScalar();case":":{let o=this.charAt(1);if(this.flowKey||ie(o)||o===",")return this.flowKey=!1,yield*this.pushCount(1),yield*this.pushSpaces(!0),"flow"}default:return this.flowKey=!1,yield*this.parsePlainScalar()}}*parseQuotedScalar(){let e=this.charAt(0),t=this.buffer.indexOf(e,this.pos+1);if(e==="'")for(;t!==-1&&this.buffer[t+1]==="'";)t=this.buffer.indexOf("'",t+2);else for(;t!==-1;){let r=0;for(;this.buffer[t-1-r]==="\\";)r+=1;if(r%2===0)break;t=this.buffer.indexOf('"',t+1)}let n=this.buffer.substring(0,t),i=n.indexOf(`
+`,this.pos);if(i!==-1){for(;i!==-1;){let r=this.continueScalar(i+1);if(r===-1)break;i=n.indexOf(`
+`,r)}i!==-1&&(t=i-(n[i-1]==="\r"?2:1))}if(t===-1){if(!this.atEnd)return this.setNext("quoted-scalar");t=this.buffer.length}return yield*this.pushToIndex(t+1,!1),this.flowLevel?"flow":"doc"}*parseBlockScalarHeader(){this.blockScalarIndent=-1,this.blockScalarKeep=!1;let e=this.pos;for(;;){let t=this.buffer[++e];if(t==="+")this.blockScalarKeep=!0;else if(t>"0"&&t<="9")this.blockScalarIndent=Number(t)-1;else if(t!=="-")break}return yield*this.pushUntil(t=>ie(t)||t==="#")}*parseBlockScalar(){let e=this.pos-1,t=0,n;e:for(let r=this.pos;n=this.buffer[r];++r)switch(n){case" ":t+=1;break;case`
+`:e=r,t=0;break;case"\r":{let o=this.buffer[r+1];if(!o&&!this.atEnd)return this.setNext("block-scalar");if(o===`
+`)break}default:break e}if(!n&&!this.atEnd)return this.setNext("block-scalar");if(t>=this.indentNext){this.blockScalarIndent===-1?this.indentNext=t:this.indentNext=this.blockScalarIndent+(this.indentNext===0?1:this.indentNext);do{let r=this.continueScalar(e+1);if(r===-1)break;e=this.buffer.indexOf(`
+`,r)}while(e!==-1);if(e===-1){if(!this.atEnd)return this.setNext("block-scalar");e=this.buffer.length}}let i=e+1;for(n=this.buffer[i];n===" ";)n=this.buffer[++i];if(n==="	"){for(;n==="	"||n===" "||n==="\r"||n===`
+`;)n=this.buffer[++i];e=i-1}else if(!this.blockScalarKeep)do{let r=e-1,o=this.buffer[r];o==="\r"&&(o=this.buffer[--r]);let a=r;for(;o===" ";)o=this.buffer[--r];if(o===`
+`&&r>=this.pos&&r+1+t>a)e=r;else break}while(!0);return yield Xt,yield*this.pushToIndex(e+1,!0),yield*this.parseLineStart()}*parsePlainScalar(){let e=this.flowLevel>0,t=this.pos-1,n=this.pos-1,i;for(;i=this.buffer[++n];)if(i===":"){let r=this.buffer[n+1];if(ie(r)||e&&Zt.has(r))break;t=n}else if(ie(i)){let r=this.buffer[n+1];if(i==="\r"&&(r===`
+`?(n+=1,i=`
+`,r=this.buffer[n+1]):t=n),r==="#"||e&&Zt.has(r))break;if(i===`
+`){let o=this.continueScalar(n+1);if(o===-1)break;n=Math.max(n,o-2)}}else{if(e&&Zt.has(i))break;t=n}return!i&&!this.atEnd?this.setNext("plain-scalar"):(yield Xt,yield*this.pushToIndex(t+1,!0),e?"flow":"doc")}*pushCount(e){return e>0?(yield this.buffer.substr(this.pos,e),this.pos+=e,e):0}*pushToIndex(e,t){let n=this.buffer.slice(this.pos,e);return n?(yield n,this.pos+=n.length,n.length):(t&&(yield""),0)}*pushIndicators(){let e=0;e:for(;;){switch(this.charAt(0)){case"!":e+=yield*this.pushTag(),e+=yield*this.pushSpaces(!0);continue e;case"&":e+=yield*this.pushUntil(qs),e+=yield*this.pushSpaces(!0);continue e;case"-":case"?":case":":{let t=this.flowLevel>0,n=this.charAt(1);if(ie(n)||t&&Zt.has(n)){t?this.flowKey&&(this.flowKey=!1):this.indentNext=this.indentValue+1,e+=yield*this.pushCount(1),e+=yield*this.pushSpaces(!0);continue e}}}break e}return e}*pushTag(){if(this.charAt(1)==="<"){let e=this.pos+2,t=this.buffer[e];for(;!ie(t)&&t!==">";)t=this.buffer[++e];return yield*this.pushToIndex(t===">"?e+1:e,!1)}else{let e=this.pos+1,t=this.buffer[e];for(;t;)if(Ri.has(t))t=this.buffer[++e];else if(t==="%"&&Kn.has(this.buffer[e+1])&&Kn.has(this.buffer[e+2]))t=this.buffer[e+=3];else break;return yield*this.pushToIndex(e,!1)}}*pushNewline(){let e=this.buffer[this.pos];return e===`
+`?yield*this.pushCount(1):e==="\r"&&this.charAt(1)===`
+`?yield*this.pushCount(2):0}*pushSpaces(e){let t=this.pos-1,n;do n=this.buffer[++t];while(n===" "||e&&n==="	");let i=t-this.pos;return i>0&&(yield this.buffer.substr(this.pos,i),this.pos=t),i}*pushUntil(e){let t=this.pos,n=this.buffer[t];for(;!e(n);)n=this.buffer[++t];return yield*this.pushToIndex(t,!1)}};var xe=class{constructor(){this.lineStarts=[],this.addNewLine=e=>this.lineStarts.push(e),this.linePos=e=>{let t=0,n=this.lineStarts.length;for(;t<n;){let r=t+n>>1;this.lineStarts[r]<e?t=r+1:n=r}if(this.lineStarts[t]===e)return{line:t+1,col:1};if(t===0)return{line:0,col:e};let i=this.lineStarts[t-1];return{line:t,col:e-i+1}}}};function Ee(s,e){for(let t=0;t<s.length;++t)if(s[t].type===e)return!0;return!1}function Un(s){for(let e=0;e<s.length;++e)switch(s[e].type){case"space":case"comment":case"newline":break;default:return e}return-1}function Yn(s){switch(s?.type){case"alias":case"scalar":case"single-quoted-scalar":case"double-quoted-scalar":case"flow-collection":return!0;default:return!1}}function es(s){switch(s.type){case"document":return s.start;case"block-map":{let e=s.items[s.items.length-1];return e.sep??e.start}case"block-seq":return s.items[s.items.length-1].start;default:return[]}}function Ve(s){if(s.length===0)return[];let e=s.length;e:for(;--e>=0;)switch(s[e].type){case"doc-start":case"explicit-key-ind":case"map-value-ind":case"seq-item-ind":case"newline":break e}for(;s[++e]?.type==="space";);return s.splice(e,s.length)}function ts(s,e){if(e.length<1e5)Array.prototype.push.apply(s,e);else for(let t=0;t<e.length;++t)s.push(e[t])}function Fn(s){if(s.start.type==="flow-seq-start")for(let e of s.items)e.sep&&!e.value&&!Ee(e.start,"explicit-key-ind")&&!Ee(e.sep,"map-value-ind")&&(e.key&&(e.value=e.key),delete e.key,Yn(e.value)?e.value.end?ts(e.value.end,e.sep):e.value.end=e.sep:ts(e.start,e.sep),delete e.sep)}var wt=class{constructor(e){this.atNewLine=!0,this.atScalar=!1,this.indent=0,this.offset=0,this.onKeyLine=!1,this.stack=[],this.source="",this.type="",this.lexer=new yt,this.onNewLine=e}*parse(e,t=!1){this.onNewLine&&this.offset===0&&this.onNewLine(0);for(let n of this.lexer.lex(e,t))yield*this.next(n);t||(yield*this.end())}*next(e){if(this.source=e,this.atScalar){this.atScalar=!1,yield*this.step(),this.offset+=e.length;return}let t=Rn(e);if(t)if(t==="scalar")this.atNewLine=!1,this.atScalar=!0,this.type="scalar";else{switch(this.type=t,yield*this.step(),t){case"newline":this.atNewLine=!0,this.indent=0,this.onNewLine&&this.onNewLine(this.offset+e.length);break;case"space":this.atNewLine&&e[0]===" "&&(this.indent+=e.length);break;case"explicit-key-ind":case"map-value-ind":case"seq-item-ind":this.atNewLine&&(this.indent+=e.length);break;case"doc-mode":case"flow-error-end":return;default:this.atNewLine=!1}this.offset+=e.length}else{let n=`Not a YAML token: ${e}`;yield*this.pop({type:"error",offset:this.offset,message:n,source:e}),this.offset+=e.length}}*end(){for(;this.stack.length>0;)yield*this.pop()}get sourceToken(){return{type:this.type,offset:this.offset,indent:this.indent,source:this.source}}*step(){let e=this.peek(1);if(this.type==="doc-end"&&e?.type!=="doc-end"){for(;this.stack.length>0;)yield*this.pop();this.stack.push({type:"doc-end",offset:this.offset,source:this.source});return}if(!e)return yield*this.stream();switch(e.type){case"document":return yield*this.document(e);case"alias":case"scalar":case"single-quoted-scalar":case"double-quoted-scalar":return yield*this.scalar(e);case"block-scalar":return yield*this.blockScalar(e);case"block-map":return yield*this.blockMap(e);case"block-seq":return yield*this.blockSequence(e);case"flow-collection":return yield*this.flowCollection(e);case"doc-end":return yield*this.documentEnd(e)}yield*this.pop()}peek(e){return this.stack[this.stack.length-e]}*pop(e){let t=e??this.stack.pop();if(!t)yield{type:"error",offset:this.offset,source:"",message:"Tried to pop an empty stack"};else if(this.stack.length===0)yield t;else{let n=this.peek(1);switch(t.type==="block-scalar"?t.indent="indent"in n?n.indent:0:t.type==="flow-collection"&&n.type==="document"&&(t.indent=0),t.type==="flow-collection"&&Fn(t),n.type){case"document":n.value=t;break;case"block-scalar":n.props.push(t);break;case"block-map":{let i=n.items[n.items.length-1];if(i.value){n.items.push({start:[],key:t,sep:[]}),this.onKeyLine=!0;return}else if(i.sep)i.value=t;else{Object.assign(i,{key:t,sep:[]}),this.onKeyLine=!i.explicitKey;return}break}case"block-seq":{let i=n.items[n.items.length-1];i.value?n.items.push({start:[],value:t}):i.value=t;break}case"flow-collection":{let i=n.items[n.items.length-1];!i||i.value?n.items.push({start:[],key:t,sep:[]}):i.sep?i.value=t:Object.assign(i,{key:t,sep:[]});return}default:yield*this.pop(),yield*this.pop(t)}if((n.type==="document"||n.type==="block-map"||n.type==="block-seq")&&(t.type==="block-map"||t.type==="block-seq")){let i=t.items[t.items.length-1];i&&!i.sep&&!i.value&&i.start.length>0&&Un(i.start)===-1&&(t.indent===0||i.start.every(r=>r.type!=="comment"||r.indent<t.indent))&&(n.type==="document"?n.end=i.start:n.items.push({start:i.start}),t.items.splice(-1,1))}}}*stream(){switch(this.type){case"directive-line":yield{type:"directive",offset:this.offset,source:this.source};return;case"byte-order-mark":case"space":case"comment":case"newline":yield this.sourceToken;return;case"doc-mode":case"doc-start":{let e={type:"document",offset:this.offset,start:[]};this.type==="doc-start"&&e.start.push(this.sourceToken),this.stack.push(e);return}}yield{type:"error",offset:this.offset,message:`Unexpected ${this.type} token in YAML stream`,source:this.source}}*document(e){if(e.value)return yield*this.lineEnd(e);switch(this.type){case"doc-start":{Un(e.start)!==-1?(yield*this.pop(),yield*this.step()):e.start.push(this.sourceToken);return}case"anchor":case"tag":case"space":case"comment":case"newline":e.start.push(this.sourceToken);return}let t=this.startBlockValue(e);t?this.stack.push(t):yield{type:"error",offset:this.offset,message:`Unexpected ${this.type} token in YAML document`,source:this.source}}*scalar(e){if(this.type==="map-value-ind"){let t=es(this.peek(2)),n=Ve(t),i;e.end?(i=e.end,i.push(this.sourceToken),delete e.end):i=[this.sourceToken];let r={type:"block-map",offset:e.offset,indent:e.indent,items:[{start:n,key:e,sep:i}]};this.onKeyLine=!0,this.stack[this.stack.length-1]=r}else yield*this.lineEnd(e)}*blockScalar(e){switch(this.type){case"space":case"comment":case"newline":e.props.push(this.sourceToken);return;case"scalar":if(e.source=this.source,this.atNewLine=!0,this.indent=0,this.onNewLine){let t=this.source.indexOf(`
+`)+1;for(;t!==0;)this.onNewLine(this.offset+t),t=this.source.indexOf(`
+`,t)+1}yield*this.pop();break;default:yield*this.pop(),yield*this.step()}}*blockMap(e){let t=e.items[e.items.length-1];switch(this.type){case"newline":if(this.onKeyLine=!1,t.value){let n="end"in t.value?t.value.end:void 0;(Array.isArray(n)?n[n.length-1]:void 0)?.type==="comment"?n?.push(this.sourceToken):e.items.push({start:[this.sourceToken]})}else t.sep?t.sep.push(this.sourceToken):t.start.push(this.sourceToken);return;case"space":case"comment":if(t.value)e.items.push({start:[this.sourceToken]});else if(t.sep)t.sep.push(this.sourceToken);else{if(this.atIndentedComment(t.start,e.indent)){let i=e.items[e.items.length-2]?.value?.end;if(Array.isArray(i)){ts(i,t.start),i.push(this.sourceToken),e.items.pop();return}}t.start.push(this.sourceToken)}return}if(this.indent>=e.indent){let n=!this.onKeyLine&&this.indent===e.indent,i=n&&(t.sep||t.explicitKey)&&this.type!=="seq-item-ind",r=[];if(i&&t.sep&&!t.value){let o=[];for(let a=0;a<t.sep.length;++a){let l=t.sep[a];switch(l.type){case"newline":o.push(a);break;case"space":break;case"comment":l.indent>e.indent&&(o.length=0);break;default:o.length=0}}o.length>=2&&(r=t.sep.splice(o[1]))}switch(this.type){case"anchor":case"tag":i||t.value?(r.push(this.sourceToken),e.items.push({start:r}),this.onKeyLine=!0):t.sep?t.sep.push(this.sourceToken):t.start.push(this.sourceToken);return;case"explicit-key-ind":!t.sep&&!t.explicitKey?(t.start.push(this.sourceToken),t.explicitKey=!0):i||t.value?(r.push(this.sourceToken),e.items.push({start:r,explicitKey:!0})):this.stack.push({type:"block-map",offset:this.offset,indent:this.indent,items:[{start:[this.sourceToken],explicitKey:!0}]}),this.onKeyLine=!0;return;case"map-value-ind":if(t.explicitKey)if(t.sep)if(t.value)e.items.push({start:[],key:null,sep:[this.sourceToken]});else if(Ee(t.sep,"map-value-ind"))this.stack.push({type:"block-map",offset:this.offset,indent:this.indent,items:[{start:r,key:null,sep:[this.sourceToken]}]});else if(Yn(t.key)&&!Ee(t.sep,"newline")){let o=Ve(t.start),a=t.key,l=t.sep;l.push(this.sourceToken),delete t.key,delete t.sep,this.stack.push({type:"block-map",offset:this.offset,indent:this.indent,items:[{start:o,key:a,sep:l}]})}else r.length>0?t.sep=t.sep.concat(r,this.sourceToken):t.sep.push(this.sourceToken);else if(Ee(t.start,"newline"))Object.assign(t,{key:null,sep:[this.sourceToken]});else{let o=Ve(t.start);this.stack.push({type:"block-map",offset:this.offset,indent:this.indent,items:[{start:o,key:null,sep:[this.sourceToken]}]})}else t.sep?t.value||i?e.items.push({start:r,key:null,sep:[this.sourceToken]}):Ee(t.sep,"map-value-ind")?this.stack.push({type:"block-map",offset:this.offset,indent:this.indent,items:[{start:[],key:null,sep:[this.sourceToken]}]}):t.sep.push(this.sourceToken):Object.assign(t,{key:null,sep:[this.sourceToken]});this.onKeyLine=!0;return;case"alias":case"scalar":case"single-quoted-scalar":case"double-quoted-scalar":{let o=this.flowScalar(this.type);i||t.value?(e.items.push({start:r,key:o,sep:[]}),this.onKeyLine=!0):t.sep?this.stack.push(o):(Object.assign(t,{key:o,sep:[]}),this.onKeyLine=!0);return}default:{let o=this.startBlockValue(e);if(o){if(o.type==="block-seq"){if(!t.explicitKey&&t.sep&&!Ee(t.sep,"newline")){yield*this.pop({type:"error",offset:this.offset,message:"Unexpected block-seq-ind on same line with key",source:this.source});return}}else n&&e.items.push({start:r});this.stack.push(o);return}}}}yield*this.pop(),yield*this.step()}*blockSequence(e){let t=e.items[e.items.length-1];switch(this.type){case"newline":if(t.value){let n="end"in t.value?t.value.end:void 0;(Array.isArray(n)?n[n.length-1]:void 0)?.type==="comment"?n?.push(this.sourceToken):e.items.push({start:[this.sourceToken]})}else t.start.push(this.sourceToken);return;case"space":case"comment":if(t.value)e.items.push({start:[this.sourceToken]});else{if(this.atIndentedComment(t.start,e.indent)){let i=e.items[e.items.length-2]?.value?.end;if(Array.isArray(i)){ts(i,t.start),i.push(this.sourceToken),e.items.pop();return}}t.start.push(this.sourceToken)}return;case"anchor":case"tag":if(t.value||this.indent<=e.indent)break;t.start.push(this.sourceToken);return;case"seq-item-ind":if(this.indent!==e.indent)break;t.value||Ee(t.start,"seq-item-ind")?e.items.push({start:[this.sourceToken]}):t.start.push(this.sourceToken);return}if(this.indent>e.indent){let n=this.startBlockValue(e);if(n){this.stack.push(n);return}}yield*this.pop(),yield*this.step()}*flowCollection(e){let t=e.items[e.items.length-1];if(this.type==="flow-error-end"){let n;do yield*this.pop(),n=this.peek(1);while(n?.type==="flow-collection")}else if(e.end.length===0){switch(this.type){case"comma":case"explicit-key-ind":!t||t.sep?e.items.push({start:[this.sourceToken]}):t.start.push(this.sourceToken);return;case"map-value-ind":!t||t.value?e.items.push({start:[],key:null,sep:[this.sourceToken]}):t.sep?t.sep.push(this.sourceToken):Object.assign(t,{key:null,sep:[this.sourceToken]});return;case"space":case"comment":case"newline":case"anchor":case"tag":!t||t.value?e.items.push({start:[this.sourceToken]}):t.sep?t.sep.push(this.sourceToken):t.start.push(this.sourceToken);return;case"alias":case"scalar":case"single-quoted-scalar":case"double-quoted-scalar":{let i=this.flowScalar(this.type);!t||t.value?e.items.push({start:[],key:i,sep:[]}):t.sep?this.stack.push(i):Object.assign(t,{key:i,sep:[]});return}case"flow-map-end":case"flow-seq-end":e.end.push(this.sourceToken);return}let n=this.startBlockValue(e);n?this.stack.push(n):(yield*this.pop(),yield*this.step())}else{let n=this.peek(2);if(n.type==="block-map"&&(this.type==="map-value-ind"&&n.indent===e.indent||this.type==="newline"&&!n.items[n.items.length-1].sep))yield*this.pop(),yield*this.step();else if(this.type==="map-value-ind"&&n.type!=="flow-collection"){let i=es(n),r=Ve(i);Fn(e);let o=e.end.splice(1,e.end.length);o.push(this.sourceToken);let a={type:"block-map",offset:e.offset,indent:e.indent,items:[{start:r,key:e,sep:o}]};this.onKeyLine=!0,this.stack[this.stack.length-1]=a}else yield*this.lineEnd(e)}}flowScalar(e){if(this.onNewLine){let t=this.source.indexOf(`
+`)+1;for(;t!==0;)this.onNewLine(this.offset+t),t=this.source.indexOf(`
+`,t)+1}return{type:e,offset:this.offset,indent:this.indent,source:this.source}}startBlockValue(e){switch(this.type){case"alias":case"scalar":case"single-quoted-scalar":case"double-quoted-scalar":return this.flowScalar(this.type);case"block-scalar-header":return{type:"block-scalar",offset:this.offset,indent:this.indent,props:[this.sourceToken],source:""};case"flow-map-start":case"flow-seq-start":return{type:"flow-collection",offset:this.offset,indent:this.indent,start:this.sourceToken,items:[],end:[]};case"seq-item-ind":return{type:"block-seq",offset:this.offset,indent:this.indent,items:[{start:[this.sourceToken]}]};case"explicit-key-ind":{this.onKeyLine=!0;let t=es(e),n=Ve(t);return n.push(this.sourceToken),{type:"block-map",offset:this.offset,indent:this.indent,items:[{start:n,explicitKey:!0}]}}case"map-value-ind":{this.onKeyLine=!0;let t=es(e),n=Ve(t);return{type:"block-map",offset:this.offset,indent:this.indent,items:[{start:n,key:null,sep:[this.sourceToken]}]}}}return null}atIndentedComment(e,t){return this.type!=="comment"||this.indent<=t?!1:e.every(n=>n.type==="newline"||n.type==="space")}*documentEnd(e){this.type!=="doc-mode"&&(e.end?e.end.push(this.sourceToken):e.end=[this.sourceToken],this.type==="newline"&&(yield*this.pop()))}*lineEnd(e){switch(this.type){case"comma":case"doc-start":case"doc-end":case"flow-seq-end":case"flow-map-end":case"map-value-ind":yield*this.pop(),yield*this.step();break;case"newline":this.onKeyLine=!1;default:e.end?e.end.push(this.sourceToken):e.end=[this.sourceToken],this.type==="newline"&&(yield*this.pop())}}};function Ui(s){let e=s.prettyErrors!==!1;return{lineCounter:s.lineCounter||e&&new xe||null,prettyErrors:e}}function Rs(s,e={}){let{lineCounter:t,prettyErrors:n}=Ui(e),i=new wt(t?.addNewLine),r=new gt(e),o=null;for(let a of r.compose(i.parse(s),!0,s.length))if(!o)o=a;else if(o.options.logLevel!=="silent"){o.errors.push(new ne(a.range.slice(0,2),"MULTIPLE_DOCS","Source contains multiple documents; please use YAML.parseAllDocuments()"));break}return n&&t&&(o.errors.forEach(Ls(s,t)),o.warnings.forEach(Ls(s,t))),o}var Oe=1024*1024;function ss(s){if(typeof s!="string"||!s.trim())throw new Error("Expected a non-empty YAML document.");if(new TextEncoder().encode(s).byteLength>Oe)throw new Error("YAML file exceeds 1 MiB.");let e=new xe,t=Rs(s,{lineCounter:e,prettyErrors:!1,logLevel:"error"}),n=o=>e.linePos(o?.range?.[0]??0).line,i=t.errors[0]||t.warnings[0];if(i)throw new Error("Invalid or unsupported YAML at line "+e.linePos(i.pos?.[0]||0).line+" ("+i.code+").");if(!_(t.contents))throw new Error("Expected a YAML mapping at the top level.");let r=0;return z(t,(o,a,l)=>{if(++r>65e3||l.length>96)throw new Error("YAML structure is too large or deeply nested.");if(Q(a))throw new Error("YAML aliases are not supported. Expand the alias at line "+n(a)+".");if(o==="key"&&(!N(a)||a.value==="<<"))throw new Error("Unsupported mapping key at line "+n(a)+".")}),{root:t.contents,line:n,lines:e,source:s}}function M(s,e){return _(s)?s.get(e,!0):void 0}function ns(s,e="field"){if(!N(s))throw new Error("Expected a scalar for "+e+".");return s.value}function He(s,e,t=!0){if(t&&(s===void 0||N(s)&&s.value===null))return[];if(!_(s))throw new Error("Expected a mapping for "+e+".");return s.items}function Vn(s,e){if(!R(s))throw new Error("Expected a sequence for "+e+".");return s.items}function Je(s,e){let t=ns(s,e);if(typeof t!="string"||!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(t))throw new Error("Invalid "+e+" identifier.");return t}function is(s,e,t){let n=e.toLowerCase();if(s.has(n))throw new Error("Duplicate case-insensitive identifier: "+e);s.set(n,t)}function bt(s){return typeof s=="string"&&s.length<=200&&/^[A-Za-z0-9_][A-Za-z0-9._/+-]*$/.test(s)&&s.split("/").every(e=>e!==""&&!e.startsWith(".")&&!e.endsWith(".")&&!e.endsWith(".lock"))&&!s.includes("..")}function ge(s,e=!0){if(typeof s!="string"||s.length>500)throw new Error("Invalid action or workflow path.");let t=s.startsWith("./"),n=(t?s.slice(2):s).split("/");if(t&&!e||!t&&(n.length<2||!/^[A-Za-z0-9-]+$/.test(n[0]))||n.some(i=>!/^[a-zA-Z0-9_.-]+$/.test(i)||i==="."||i===".."))throw new Error("Use owner/repository[/path] for a public action or workflow.");return t||(n[0]=n[0].toLowerCase(),n[1]=n[1].toLowerCase()),(t?"./":"")+n.join("/")}function Hn(s){if(typeof s!="string")throw new Error("Expected a literal uses reference.");if(s.startsWith("./"))return{path:ge(s),ref:null};let[e,t,...n]=s.split("@");if(n.length||!bt(t))throw new Error("Expected owner/repository[/path]@ref.");return{path:ge(e,!1),ref:t}}function Jn(s,e){let[t,n,...i]=ge(s,!1).split("/");if(!bt(e))throw new Error("Unsupported GitHub ref. Use a tag, branch or commit SHA.");let r="https://raw.githubusercontent.com/"+t+"/"+n+"/"+e.split("/").map(encodeURIComponent).join("/")+"/";return i[0]===".github"&&i[1]==="workflows"&&i.length===3&&/\.ya?ml$/.test(i[2])?[r+i.join("/")]:["action.yml","action.yaml"].map(o=>r+[...i,o].join("/"))}function Gn(s,e,t){let n=new Map;for(let i of He(M(e,t),t))is(n,Je(i.key,t),s.line(i.key));return n}function Ks(s,e,t){let n=[];function i(a){if(_(a)){for(let h of a.items)i(h.value);return}if(R(a)){for(let h of a.items)i(h);return}if(!N(a)||typeof a.value!="string")return;let l=a.type==="QUOTE_SINGLE",c=l||a.type==="QUOTE_DOUBLE",p=a.range[0]+Number(c),u=s.source.slice(p,a.range[1]-Number(c)),f=l?u.replace(/''/g,"'"):u,g=r.has(a)&&!f.includes("${{")?[{0:f,index:0}]:f.matchAll(/\$\{\{(?:'[^']*'|[^'}]|\}(?!\}))*\}\}/g);for(let h of g){let m=h[0],b=/'(?:(?:'')|[^'])*'|(?<![\w.-])(steps|needs|jobs)\s*(?:\.\s*([\w-]+)|\[\s*'([\w-]+)'\s*\])\s*(?:\.\s*outputs(?![\w-])|\[\s*'outputs'\s*\])(?:\s*(?:\.\s*([\w-]+)|\[\s*'([\w-]+)'\s*\]))?/gi;for(let w of m.matchAll(b)){if(!w[1]||w[1].toLowerCase()!==t)continue;let S=h.index+w.index,A=l?(f.slice(0,S).match(/'/g)||[]).length:0;n.push({id:(w[2]||w[3]).toLowerCase(),key:(w[4]||w[5]||"*").toLowerCase(),line:s.lines.linePos(p+S+A).line})}/\b(?:needs|steps|jobs)(?:\s*\.\s*\*|\s*\[\s*[^'\s])\s*/i.test(m)&&new RegExp("\\b"+t+"(?:\\s*\\.\\s*\\*|\\s*\\[\\s*[^\\x27\\s])","i").test(m)&&n.push({id:"*",key:"*",line:s.line(a)})}}let r=new Set;function o(a){if(_(a)){a.has("if")&&r.add(M(a,"if"));for(let l of a.items)o(l.value)}else R(a)&&a.items.forEach(o)}return o(e),i(e),n}function rs(s,e="workflow.yml"){let t=ss(s),n=t.root,i=[],r=[...Ks(t,n,"needs"),...Ks(t,n,"jobs")];function o(c,p,u,f,d){let g=M(c,"uses");if(!g)return;if(!N(g)||typeof g.value!="string")throw new Error("Invalid uses at line "+t.line(g)+".");if(g.value.startsWith("docker://"))return;let h=g.value==="./"?{path:"./",ref:null}:Hn(g.value),m=M(c,"secrets")?.value==="inherit",b=new Map;if(u)for(let w of d)w.id!=="*"&&w.id!==u.toLowerCase()||(b.has(w.key)||b.set(w.key,new Set),b.get(w.key).add(w.line));i.push({...h,file:e,job:p,id:u,kind:f,line:t.line(g),inputs:Gn(t,c,"with"),secrets:m?new Map:Gn(t,c,"secrets"),inherit:m,outputs:b})}function a(c,p,u){let f=M(c,"steps");if(!f)return;let d=Ks(t,u,"steps"),g=new Set;for(let h of Vn(f,"steps")){if(!_(h))throw new Error("Expected a step mapping at line "+t.line(h)+".");let m=h.has("id")?Je(M(h,"id"),"step"):null;if(m&&g.has(m.toLowerCase()))throw new Error("Duplicate step id: "+m);m&&g.add(m.toLowerCase()),o(h,p,m,"action",d)}}let l=M(n,"runs");if(M(l,"using")?.value==="composite")a(l,"composite",n);else for(let{key:c,value:p}of He(M(n,"jobs"),"jobs",!1)){let u=Je(c,"job");if(!_(p))throw new Error("Expected a mapping for job "+u+".");o(p,u,u,"workflow",r),a(p,u,p)}return i}function Wn(s,e,t){let n=rs(s,t),i=rs(e,t),r=c=>[c.kind,c.job.toLowerCase(),c.path].join(":"),o=[],a=[],l=new Map;for(let c of n)c.ref&&(l.has(r(c))||l.set(r(c),[]),l.get(r(c)).push(c));for(let[c,p]of l){let u=i.filter(d=>r(d)===c);if(!u.length)continue;let f=new Set(p.map(d=>d.ref));for(let d of u){let h=(d.id&&p.find(m=>m.id?.toLowerCase()===d.id.toLowerCase()))?.ref||(f.size===1?p[0].ref:null);h?h!==d.ref&&o.push({from:h,to:d.ref,caller:d}):a.push({file:t,line:d.line,message:"Ambiguous old versions for "+d.path+". Give each step a stable id."})}}return{pairs:o,warnings:a}}var Qn=["inputs","secrets","outputs"];function Yi(s,e){if(s===void 0)return!1;let t=String(ns(s,e)).toLowerCase();if(!["true","false"].includes(t))throw new Error("Expected true or false for "+e+".");return t==="true"}function Vi(s,e,t,n){let i=new Map;for(let{key:r,value:o}of He(M(e,t),t)){let a=Je(r,t);if(!_(o))throw new Error("Expected a mapping for "+t+"."+a+".");let l={name:a,line:s.line(r)};if(t!=="outputs"&&(l.required=Yi(M(o,"required"),"required")),t==="inputs"){if(n&&(l.type=M(o,"type")?.value,!["boolean","number","string"].includes(l.type)))throw new Error("Missing or invalid workflow input type for "+a+".");l.hasDefault=o.has("default");let c=l.hasDefault?ns(M(o,"default"),"default"):void 0,p=l.type==="boolean"?!1:l.type==="number"?0:"";l.default=n?c??p:String(c??""),l.deprecated=!!M(o,"deprecationMessage")?.value}is(i,a,l)}return i}function Hi(s){let e=M(s,"on");return _(e)?e.has("workflow_call"):R(e)?e.items.some(t=>t?.value==="workflow_call"):e?.value==="workflow_call"}function Us(s){let e=ss(s),t=M(e.root,"runs"),n=Hi(e.root);if(t&&n)throw new Error("Ambiguous file: found both runs and workflow_call.");if(!n&&!t)throw new Error("Expected action metadata (runs.using) or a reusable workflow (on.workflow_call).");let i=e.root,r={kind:n?"workflow":"action"};if(n)i=M(M(e.root,"on"),"workflow_call"),He(i,"workflow_call"),r.line=e.line(i||M(e.root,"on"));else{let o=M(t,"using");if(!N(o)||!/^(?:docker|composite|node[0-9]+)$/.test(o.value))throw new Error("Missing or unsupported runs.using runtime.");r.runtime=o.value,r.line=e.line(o)}for(let o of Qn)r[o]=o==="secrets"&&!n?new Map:Vi(e,i,o,n);return r}function Ge(s){return s.required&&!s.hasDefault}function zn(s,e){if(s.kind!==e.kind)throw new Error("Cannot compare an action with a reusable workflow.");let t=[];for(let n of Qn){let i=n.slice(0,-1),r=s[n],o=e[n];for(let a of new Set([...r.keys(),...o.keys()])){let l=r.get(a),c=o.get(a),p=(u,f,d={})=>t.push({rule:i+"."+u,level:f,group:n,name:(c||l).name,...l&&{beforeLine:l.line},...c&&{afterLine:c.line},...d});c?l?(l.type!==c.type&&p("type","break",{from:l.type,to:c.type}),!Ge(l)&&Ge(c)?p("required","break"):Ge(l)&&!Ge(c)&&p("relaxed","info"),l.type===c.type&&l.default!==c.default&&!Ge(c)&&p("default","review"),!l.deprecated&&c.deprecated&&p("deprecated","review")):Ge(c)?p("required-added","break"):p("added","info"):p("removed","break")}}return s.runtime!==e.runtime&&t.push({rule:"runtime.changed",group:"runs",name:"using",level:"review",beforeLine:s.line,afterLine:e.line,from:s.runtime,to:e.runtime}),t}function We(s,e,t,n){return{file:s.file,line:e,job:s.job,step:s.kind==="action"?s.id:null,why:t,certainty:n}}function Ji(s,e){let t=s.name.toLowerCase(),n=s.rule.split(".")[1];if(s.group==="runs")return[We(e,e.line,"runtime","review")];if(s.group==="outputs"){if(n!=="removed")return[];let r=[...e.outputs.get(t)||[]].map(a=>We(e,a,"read","impact")),o=[...e.outputs.get("*")||[]].map(a=>We(e,a,"dynamic","review"));return r.concat(o)}if(s.group==="secrets"&&e.inherit&&s.level!=="info")return[We(e,e.line,"inherit","review")];let i=e[s.group].get(t);return i&&["removed","type","deprecated"].includes(n)?[We(e,i,"supplied",s.level==="break"?"impact":"review")]:!i&&["required","required-added","default"].includes(n)?[We(e,e.line,"omitted",n==="default"?"review":"impact")]:[]}function Fs({before:s,after:e,target:t,workflows:n=[],selected:i,label:r=""}){let o=Us(s),a=Us(e),l=zn(o,a),c=i,p=t?t==="./"?"./":ge(t):null;if(!c&&n.length){let d=n.flatMap(({text:g,file:h})=>rs(g,h)).filter(g=>g.kind===o.kind);if(!p){let g=[...new Set(d.map(h=>h.path))];if(g.length!==1)throw new Error("Specify one --uses owner/repo[/path] to match the caller.");p=g[0]}c=d.filter(g=>g.path===p)}if(c&&!c.length)throw new Error("No matching caller found for this target and metadata kind.");if(c?.some(d=>d.kind!==o.kind||p&&d.path!==p))throw new Error("Caller kind or path does not match the compared metadata.");let u={impact:0,review:0,unused:0,info:0};for(let d of l)d.sites=c?.flatMap(g=>Ji(d,g))||[],d.level==="info"?d.status="info":c?d.sites.some(g=>g.certainty==="impact")?d.status="impact":d.status=d.sites.length?"review":"unused":d.status=d.level==="break"?"impact":"review",u[d.status]++;let f=Object.keys(u);return l.sort((d,g)=>f.indexOf(d.status)-f.indexOf(g.status)),{target:p,label:r,kind:o.kind,mode:c?"caller":"provider",matched:c?.length||0,counts:u,changes:l}}function Gi(s){let e=new Map,t=[];for(let{file:n,before:i,after:r}of s)try{let o=Wn(i,r,n);t.push(...o.warnings);for(let{from:a,to:l,caller:c}of o.pairs){let p=[c.path,a,l].join(":");e.has(p)||e.set(p,{path:c.path,from:a,to:l,selected:[]}),e.get(p).selected.push(c)}}catch(o){t.push({file:n,message:o.message})}return{tasks:[...e.values()],warnings:t}}async function Ys(s,e,t=3){let n=[],i=0;async function r(){for(;i<s.length;){let o=i++;n[o]=await e(s[o])}}return await Promise.all(Array.from({length:Math.min(s.length,t)},r)),n}async function Xn(s,e){let{tasks:t,warnings:n}=Gi(s);if(t.length>32)throw new Error("Over 32 upgrades in one run. Split the comparison into smaller batches.");let i=await Ys(t,async r=>{let{path:o,from:a,to:l,selected:c}=r;try{let[p,u]=await Promise.all([e(o,a),e(o,l)]);return{report:{...Fs({before:p,after:u,target:o,label:a+" → "+l,selected:c}),refs:{from:a,to:l}}}}catch(p){return{warning:{file:c[0].file,line:c[0].line,message:o+" · "+p.message}}}});return Vs(i.flatMap(r=>r.report||[]),n.concat(i.flatMap(r=>r.warning||[])))}function Vs(s,e=[]){let t={impact:0,review:0,unused:0,info:0};for(let n of s)for(let i of Object.keys(t))t[i]+=n.counts[i];return{schemaVersion:1,reports:s,totals:t,warnings:e}}var Hs="codecov/codecov-action",Qe=[{tag:"v3.1.6",sha:"ab904c41d6ece82784817410c45d8b8c02684457"},{tag:"v4.0.1",sha:"e0b68c6749509c5f83f984dd99a76a1c1a231044"}],Wi="token file files commit_parent directory dry_run env_vars fail_ci_if_error flags name os override_branch override_build override_commit override_pr root_dir slug url verbose version working-directory",Qi="functionalities full_report gcov gcov_args gcov_executable gcov_ignore gcov_include move_coverage_to_trash network_filter network_prefix override_tag swift swift_project upstream_proxy xcode xcode_archive_path xtra_args",zi="codecov_yml_path disable_file_fixes disable_search exclude handle_no_reports_found job_code override_build_url plugin plugins report_code use_legacy_upload_endpoint",Zn=(s,e)=>["inputs:",...[...Wi.split(" "),...s.split(" ")].sort().map(t=>"  "+t+": {}"),"runs:","  using: "+e].join(`
+`)+`
+`,ei=[Zn(Qi,"node16"),Zn(zi,"node20")],Xi=["name: Coverage","on: [pull_request]","jobs:","  test:","    runs-on: ubuntu-latest","    steps:","      - uses: codecov/codecov-action@v4.0.1","        with:","          files: coverage.xml","          gcov: true","          gcov_include: src/",""].join(`
+`);function Js(){return{before:ei[0],after:ei[1],target:Hs,label:Qe.map(s=>s.tag).join(" → "),workflows:[{file:"coverage.yml",text:Xi}]}}var os={target:"example/build/.github/workflows/publish.yml",label:"v1 → v2",before:["on:","  workflow_call:","    inputs:","      version:","        type: string","    outputs:","      location:","        value: ${{ jobs.build.outputs.url }}"].join(`
+`),after:["on:","  workflow_call:","    inputs:","      version:","        type: number","    secrets:","      REGISTRY_KEY:","        required: true"].join(`
+`),workflows:[{file:"publish.yml",text:["on: push","jobs:","  publish:","    uses: example/build/.github/workflows/publish.yml@v2","    with:","      version: stable","  next:","    needs: publish","    runs-on: ubuntu-latest","    steps:",'      - run: echo "$URL"',"        env:","          URL: ${{ needs.publish.outputs.location }}"].join(`
+`)}]};var Zi={removed:["Removed","已移除"],"required-added":["New required field","新增必填项"],required:["Now required","改为必填"],type:["Type changed","类型变更"],default:["Default changed","默认值变更"],deprecated:["Now deprecated","已弃用"],changed:["Runtime changed","运行时变更"],added:["Added","新增"],relaxed:["No longer required","改为可选"]},Le={impact:["Affected","直接影响"],review:["Review","需复核"],unused:["No direct match","未直接用到"],info:["Informational","其他变更"]},er={removed:["Remove this input or check the migration guide for its replacement.","删去此参数，或查阅迁移说明确认替代写法。"],output:["Update the output reader or retain a compatible version.","修改读取旧输出的表达式，或保留兼容的版本。"],secret:["Check the called workflow’s secret mapping and update the caller.","核对被调用工作流的密钥名称，更新调用处的映射。"],required:["Supply the newly required field. Action metadata alone does not enforce it.","补齐新必填项。普通 Action 的必填声明不一定会触发运行错误。"],requiredWorkflow:["Provide the required input when calling this workflow.","调用此工作流时传入新要求的参数。"],type:["Check the supplied value or expression against the new type.","确认调用处传入的值或表达式符合新类型。"],default:["If the old behavior matters, set the value explicitly.","如需保持原行为，请显式传入参数。"],deprecated:["Check the upstream deprecation and plan the replacement.","查看上游弃用说明，确认替代方案。"],runtime:["Check runner support for the new runtime, especially on self-hosted runners.","确认运行器支持新版本，尤其是自托管运行器。"],dynamic:["A dynamic expression may read this output. Check it manually.","动态表达式可能读取该输出，请人工核对。"],inherit:["Inherited secret names cannot be resolved statically.","调用方使用了密钥继承，无法静态判断是否满足要求。"],unused:["No direct use found in the supplied workflow scope.","所选工作流范围内未发现直接关联。"],info:["No migration indicated by this declaration alone.","仅凭该项声明变化，无需调整调用。"]};function Gs(s,e=0){let t=s.from?" · "+s.from+" → "+s.to:"";return Zi[s.rule.split(".")[1]][e]+t}function Ws(s,e,t=0){let n=s.rule.split(".")[1];return["info","unused"].includes(s.status)?n=s.status:s.sites.length&&s.sites.every(i=>i.why==="dynamic")?n="dynamic":s.sites.length&&s.sites.every(i=>i.why==="inherit")?n="inherit":s.group==="runs"?n="runtime":s.group==="outputs"?n="output":s.group==="secrets"?n="secret":n.startsWith("required")&&(n=e==="workflow"?"requiredWorkflow":"required"),er[n][t]}var tr=(s,e=0)=>Object.keys(Le).map(t=>Le[t][e]+" "+s[t]).join(" · ");function ti(s){return String(s).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,"?")}function Qs(s,e){return"https://github.com/"+s.repo+"/blob/"+s.head+"/"+e.file.split("/").map(encodeURIComponent).join("/")+"#L"+e.line}function zs(s){return!s.refs||!s.target||s.target.startsWith("./")?null:"https://github.com/"+s.target.split("/").slice(0,2).join("/")+"/compare/"+encodeURIComponent(s.refs.from)+"..."+encodeURIComponent(s.refs.to)}function Xs(s,{format:e="text",all:t=!1,lang:n=0}={}){if(e==="json")return JSON.stringify(s,null,2)+`
+`;if(!["text","markdown"].includes(e))throw new Error("Format must be text, markdown or json.");let i=e==="markdown",r=l=>i?"`"+ti(l).replace(/[`<>]/g,"?")+"`":ti(l),o=[(i?"## ":"")+"UsesDelta","",tr(s.totals,n),""],a=s.pullRequest;a&&o.push("https://github.com/"+a.repo+"/pull/"+a.number+" · "+(n?"已修改的工作流 ":"Modified workflows ")+a.modifiedWorkflows,""),!s.reports.length&&!s.warnings.length&&o.push(n?"同一任务内未匹配到更换版本的远程调用。":"No paired remote ref changes in matching jobs.");for(let l of s.warnings)o.push("- "+(n?"未完成 ":"INCOMPLETE ")+r(l.file+(l.line?":"+l.line:""))+" · "+r(l.message));for(let l of s.reports){let c=l.mode==="caller"?n?l.matched+" 个调用":l.matched+" call(s)":n?"仅比较接口":"interface only";o.push((i?"### ":"")+r(l.target||l.kind)+(l.label?" "+r(l.label):"")+" · "+c,"");let p=zs(l);p&&i&&o.push("["+(n?"上游代码对比":"Upstream comparison")+"]("+p+")",""),l.changes.length||o.push(n?"已检查的声明未变。":"No changes in the checked declarations.");let u=0;for(let f of l.changes){if(!t&&["unused","info"].includes(f.status)){u++;continue}o.push("- "+Le[f.status][n]+" · "+r(f.group+"."+f.name)+" · "+Gs(f,n)+(n?"。":". ")+Ws(f,l.kind,n));for(let d of f.sites){let g=r(d.file+":"+d.line),h=a&&i?"["+g+"]("+Qs(a,d)+")":g;o.push("  - "+h+" · "+r(d.job+(d.step?"/"+d.step:""))+" ("+d.why+")")}}u&&o.push("",n?"另有 "+u+" 项变化，使用 --all 展开。":u+" additional change(s). Use --all to include them."),o.push("")}return o.push(n?"仅比较元数据。未运行工作流，无法保证升级成功。":"Metadata only. No workflow was run. Behavior changes can still require migration."),o.join(`
+`)+`
+`}async function as(s,e,t=globalThis.fetch,n=Oe){if(!/^https:\/\/(?:raw\.githubusercontent\.com|api\.github\.com)\//.test(s))throw new Error("Unsupported host.");let i;try{i=await t(s,{redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12e3)})}catch{throw new Error("Cannot read GitHub at "+e+". Check the connection or use local files.")}if(i.status===404)return await i.body?.cancel(),null;if(!i.ok)throw await i.body?.cancel(),new Error("GitHub returned HTTP "+i.status+" at "+e+".");if(Number(i.headers.get("content-length"))>n)throw await i.body?.cancel(),new Error("Response exceeds "+n/Oe+" MiB.");let r=i.body?.getReader();if(!r)throw new Error("Empty metadata response.");let o=0,a="",l=new TextDecoder("utf-8",{fatal:!0});try{for(;;){let{value:c,done:p}=await r.read();if(p)break;if(o+=c.length,o>n)throw new Error("Response too large.");a+=l.decode(c,{stream:!0})}return a+l.decode()}catch{throw await r.cancel().catch(()=>{}),new Error("Incomplete, oversized or invalid UTF-8 metadata at "+e+".")}}async function ls(s,e,t=globalThis.fetch){for(let n of Jn(s,e)){let i=await as(n,e,t);if(i!==null)return i}throw new Error("No public metadata found for "+s+"@"+e+".")}function sr(s){let e=/^https:\/\/github\.com\/([A-Za-z0-9-]+\/[A-Za-z0-9_.-]+)\/pull\/([1-9][0-9]{0,9})(?:\/(?:files|commits)?)?(?:#[A-Za-z0-9_-]+)?$/.exec(s.trim());if(!e)throw new Error("Use a public link like https://github.com/owner/repo/pull/123.");return{repo:ge(e[1],!1),number:Number(e[2])}}function Zs(s){if(typeof s!="string"||!/^[0-9a-f]{40}$/.test(s))throw new Error("Invalid revision in GitHub response.");return s}async function si(s,e=globalThis.fetch){let{repo:t,number:n}=sr(s),i="https://api.github.com/repos/"+t,r=t+"#"+n;async function o(b){let w=await as(i+b,r,e,6*Oe);if(!w)throw new Error("Public pull request or comparison unavailable for "+r+".");try{return JSON.parse(w)}catch{throw new Error("Invalid GitHub response for "+r+".")}}let a=await o("/pulls/"+n),l=Zs(a.base?.sha),c=Zs(a.head?.sha);if(a.changed_files>300)throw new Error("Over 300 changed files. Compare locally with the pr command.");let p=await o("/compare/"+l+"..."+c+"?per_page=1"),u=Zs(p.merge_base_commit?.sha);if(!Array.isArray(p.files)||p.files.length!==a.changed_files)throw new Error("Incomplete comparison. Retry or compare local Git revisions.");let f=p.files.filter(b=>b.status==="modified"&&/^\.github\/workflows\/[^/]+\.ya?ml$/.test(b.filename));if(f.length>25)throw new Error("Over 25 modified workflows. Use the local pr command.");function d(b,w){let S="https://raw.githubusercontent.com/"+t+"/"+w+"/"+b.split("/").map(encodeURIComponent).join("/");return as(S,b,e)}let g=await Ys(f,async({filename:b})=>{let[w,S]=await Promise.all([d(b,u),d(b,c)]);if(!w||!S)throw new Error("Missing workflow revision in "+r+".");return{file:b,before:w,after:S}}),h=new Map,m=await Xn(g,(b,w)=>{let S=b+"@"+w;return h.has(S)||h.set(S,ls(b,w,e)),h.get(S)});return m.pullRequest={repo:t,number:n,base:u,head:c,modifiedWorkflows:f.length},m}var nr={custom:["Custom","自定义"],prTab:["Public PR","公开 PR"],prLabel:["GitHub pull request URL","GitHub 公开 PR 链接"],prTry:["Use DDNet #7995","填入 DDNet #7995"],caseTitle:["Historical example","试试真实历史案例"],caseBody:["DDNet updated several actions together. Look for the coverage inputs that disappeared in Codecov v4. Tags resolve to their current contents.","DDNet 在同一条 PR 中升级了多个 Action。看看 Codecov v4 移除了哪些仍在使用的参数。版本标签按当前指向读取。"],prPrivacy:["Fetches public PR metadata, changed workflow files and action declarations from GitHub. No token is used.","仅从 GitHub 读取公开 PR、变更的工作流与上游声明，无需令牌。"],prCompare:["Review public PR","检查公开 PR"],prNeed:["Enter a public PR URL to check ref changes in modified workflows.","粘贴公开 PR 链接，检查其中变更的工作流依赖版本。"],prCount:["upgrades compared","组升级已比较"],partial:["Incomplete check","部分检查未完成"],noPair:["No upgrades compared. Only modified workflows with matching job and dependency paths are covered.","未比较到升级。仅检查已修改的工作流内任务与依赖路径匹配的版本变化。"],hero:["Review an Actions upgrade","检查 GitHub Actions 升级影响"],sub:["See which lines in your workflow use changed inputs and outputs.","对照新旧接口，定位工作流里需要修改或复核的行。"],help:["How it works","使用说明"],sample:["Try an example","试用示例"],reusable:["Reusable workflow","可复用工作流"],blank:["Start blank","清空示例"],github:["GitHub refs","公开版本"],local:["Local YAML","本地 YAML"],path:["Action or workflow path","Action 或工作流路径"],localPath:["Caller target · optional if unambiguous","调用目标 · 只有一个时可省略"],from:["From","原版本"],to:["To","目标版本"],prior:["Old file","旧文件"],next:["New file","新文件"],load:["Open file","打开文件"],caller:["Caller workflow","调用方工作流"],optional:["optional","可选"],clear:["Clear","清空"],paste:["Paste or drop your workflow YAML here","粘贴工作流内容，或将 YAML 文件拖到这里"],compare:["Compare versions","比较版本"],results:["Upgrade report","升级报告"],copy:["Copy MD","复制报告"],scope:["Checks declarations only. No jobs were run. A changed declaration does not guarantee a failed build.","仅核对接口声明，未运行任务。声明变化不代表构建一定失败。"],foot:["No account, telemetry or workflow uploads.","无需登录，不收集使用数据，不上传工作流。"],private:["Local only. Files stay in this tab.","本地处理，文件内容只在当前页面使用。"],preset:["Offline example. Change a ref to fetch public GitHub metadata.","示例使用离线快照。修改仓库或版本后，点击比较将请求 GitHub 公开元数据。"],public:["Only the public path and refs go to GitHub. Your YAML stays here.","仅向 GitHub 请求上方公开路径和版本。调用方 YAML 留在本机。"],need:["Choose two versions, then compare. Use a caller to focus on your workflow.","填写两个版本后点击比较。加入调用方文件即可定位受影响的行。"],stale:["Inputs changed. Compare again to update the report.","输入已更改，请重新比较以更新结果。"],waiting:["Reading public metadata…","正在读取公开元数据…"],snapshot:["Offline snapshot","离线快照"],live:["Public metadata","公开元数据"],files:["Local files","本地文件"],example:["Example","模拟示例"],callerCount:["matched calls","处匹配调用"],provider:["Interface only","仅检查接口"],focus:["Needs attention","优先查看"],full:["All changes","全部变化"],showAll:["Show all","展开全部"],back:["Show priority","只看重点"],clearFocus:["No direct matches or review items. Check all changes for additions and unused fields.","未发现直接影响或需复核项。展开全部可查看新增和未直接用到的字段。"],none:["No changes in the checked declarations.","本次检查的声明项未发生变化。"],noCategory:["No changes in this category.","该分类下没有变化。"],copied:["Markdown copied.","已复制 Markdown 报告。"],fallback:["Clipboard unavailable. Downloaded the Markdown report.","剪贴板不可用，已改为下载 Markdown 文件。"],size:["Use a UTF-8 YAML file smaller than 1 MiB.","请使用不超过 1 MiB 的 UTF-8 YAML 文件。"],invalid:["Check the repository path and both refs.","请检查仓库路径和两个版本号。"],close:["Close","关闭"],helpH1:["Compare two interfaces","比较两份接口"],help1:["Enter owner/repo or owner/repo/path and two versions. Reusable workflows use owner/repo/.github/workflows/name.yml. For private repositories use Local YAML and paste two action.yml or workflow_call files.","公开仓库可填 owner/repo 或 owner/repo/子目录，可复用工作流可填 owner/repo/.github/workflows/name.yml。私有项目请选择本地 YAML，粘贴两份 action.yml 或含 workflow_call 的工作流。"],helpH2:["Find affected calls","定位调用"],help2:["Paste the proposed caller, then compare. All matching paths are checked regardless of ref. Click a file and line to select it. With no caller the report covers potential interface breaks for all consumers.","粘贴升级后的调用方工作流，再点击比较。按路径匹配所有调用，不限版本。点击行号可选中原文。不提供调用方时，报告展示面向所有用户的潜在不兼容变更。"],helpH3:["Boundaries","检查范围"],help3:["No actions run here. We compare declared inputs, outputs, secret names and runtime. Dynamic access and inherited secrets may need manual review. YAML aliases are unsupported. Default values and caller values are never copied to reports.","工具不执行工作流，仅比较声明的输入、输出、密钥名称和运行时。动态引用和继承的密钥可能需要人工确认。目前不支持 YAML 别名。导出报告不含参数值或密钥值。"],helpH4:["Example sources","示例来源"],help4:["The Codecov example uses interface names from v3.1.6 and v4.0.1 with an illustrative caller. The reusable workflow example is fictional. For reproducible live results use full commit SHAs.","Codecov 示例使用 v3.1.6 及 v4.0.1 接口名称和自编调用例子。可复用工作流示例为虚构数据。如需复现在线结果，建议使用完整提交 SHA。"]},y=s=>document.getElementById(s),F=Number(navigator.language.toLowerCase().startsWith("zh")),P=s=>nr[s][F],Y="public",j=null,cs="",et="coverage.yml",Te=!1,G="focus",Xe=!1,ze=!1,ye=0,ii,Me="",H=(s,e,t)=>{let n=document.createElement(s);return e&&(n.className=e),t!==void 0&&(n.textContent=t),n},ri=()=>Y==="public"&&y("target").value.trim()===Hs&&y("from").value.trim()===Qe[0].tag&&y("to").value.trim()===Qe[1].tag;function ir(){y("privacy").textContent=P(Y==="pr"?"prPrivacy":Y==="local"?"private":ri()?"preset":"public"),y("compare").querySelector("span").textContent=P(Y==="pr"?"prCompare":"compare"),y("target-title").textContent=P(Y==="local"?"localPath":"path")}function re(){if(y("copy").disabled=y("save").disabled=!j,y("compare").disabled=ze,y("report").hidden=!j,y("placeholder").hidden=!!j,y("error").hidden=!Me,y("error").textContent=Me?rr(Me):"",y("feedback").textContent="",y("source").textContent="",y("incomplete").hidden=!0,ir(),!j){y("placeholder").textContent=P(ze?"waiting":Y==="pr"?"prNeed":Xe?"stale":"need");return}let s=j.pullRequest,e=j.reports[0];if(s)y("source").textContent=s.repo+"#"+s.number+" · "+j.reports.length+" "+P("prCount");else{let a=e.matched===1&&!F?"1 matched call":e.matched?e.matched+" "+P("callerCount"):P("provider");y("source").textContent=[P(cs),e.target,e.label,a].filter(Boolean).join(" · ")}j.warnings.length&&(y("incomplete").hidden=!1,y("incomplete").replaceChildren(H("strong","",P("partial")),...j.warnings.map(a=>H("div","",a.file+" · "+a.message))));let t=y("counts");t.replaceChildren();for(let[a,l]of Object.entries(j.totals)){let c=a==="impact"&&e?.mode==="provider"?["Potential","潜在影响"][F]:Le[a][F],p=H("button",a);p.type="button",p.setAttribute("aria-pressed",String(a===G)),p.append(H("strong","",l),H("span","",c)),p.onclick=()=>{G=G===a?"focus":a,re()},t.append(p)}y("filters").textContent=G==="focus"?P("focus"):G==="all"?P("full"):Le[G][F],y("view").textContent=P(G==="focus"?"showAll":"back");let n=j.reports.flatMap(a=>a.changes.map(l=>({r:a,d:l}))),i=Object.keys(Le),r=n.filter(({d:a})=>G==="all"||a.status===G||G==="focus"&&["impact","review"].includes(a.status)).sort((a,l)=>i.indexOf(a.d.status)-i.indexOf(l.d.status)),o=y("findings");o.replaceChildren();for(let{d:a,r:l}of r){let c=H("article","finding "+a.status);if(s){let f=H("a","pr-target",l.target+" · "+l.label+" ↗");f.href=zs(l),f.rel="noopener noreferrer",f.target="_blank",c.append(f)}let p=H("div","line"),u=!l.matched&&a.status==="impact"?["Potential","潜在影响"][F]:Le[a.status][F];p.append(H("span","chip",u),H("code","",a.group+"."+a.name),H("b","",Gs(a,F))),c.append(p,H("p","",Ws(a,l.kind,F)));for(let f of a.sites){let d=H(s?"a":"button","site",f.file.split("/").pop()+":"+f.line+" ↗");s?(d.href=Qs(s,f),d.rel="noopener noreferrer",d.target="_blank"):(d.type="button",d.onclick=()=>ni("caller",f.line)),c.append(d)}if(Y==="local")for(let[f,d,g]of[["before",a.beforeLine,"prior"],["after",a.afterLine,"next"]]){if(!d)continue;let h=H("button","site",P(g)+":"+d+" ↗");h.onclick=()=>ni(f,d),c.append(h)}o.append(c)}!r.length&&!j.warnings.length&&o.append(H("div","empty",P(e?n.length?G==="focus"?"clearFocus":"noCategory":"none":"noPair")))}function rr(s){let e=[[/^Specify one --uses/,"请填写要检查的仓库路径，以区分工作流中的多个调用。","Enter the target path to choose which dependency to check."],[/^No matching caller/,"找不到相应调用。核对路径或清空调用方，仅比较接口。","No matching call. Check the target path or clear the caller to compare interfaces only."],[/^Use a public link/,"请填写公开 PR 链接，例如 https://github.com/owner/repo/pull/123。"],[/^Expected a non-empty/,"请提供两份非空的 YAML 文件。"],[/^Cannot compare/,"两份声明的种类必须相同。"],[/^Expected action metadata/,"请确认文件含有 runs.using 或 on.workflow_call。"],[/^Use owner/,"请填写 owner/repo 或 owner/repo/子目录。"],[/^Cannot read GitHub/,"无法连接 GitHub，检查网络或使用本地文件。"],[/^No public metadata/,"找不到公开的元数据文件，请检查上游地址与版本。"],[/^Public pull request/,"无法读取该公开 PR 或比较结果。"]];for(let[t,n,i]of e)if(t.test(s))return F?n:i||s;return F?"检查未完成。"+s:s}function oi(){document.documentElement.lang=F?"zh-CN":"en";for(let s of document.querySelectorAll("[data-i]"))s.textContent=P(s.dataset.i);y("caller").placeholder=P("paste"),y("language").textContent=F?"EN":"中文",re()}function ni(s,e){let t=y(s),n=t.value.split(`
+`),i=n.slice(0,e-1).reduce((r,o)=>r+o.length+1,0);t.focus({preventScroll:!0}),t.setSelectionRange(i,i+n[e-1].length),t.scrollTop=Math.max(0,(e-1)*parseFloat(getComputedStyle(t).lineHeight)-t.clientHeight/2),t.scrollLeft=0,t.scrollIntoView({block:"nearest"})}function Ze(){let s=Math.min(y("caller").value.split(`
+`).length,65e3);y("gutter").textContent=Array.from({length:s},(e,t)=>t+1).join(`
+`),y("gutter").scrollTop=y("caller").scrollTop}function kt(){y("sample").value="custom",ye++,ze=!1,Xe=!0,j=null,Me="",re()}function ai(s){Y=s,y("pr").hidden=Y!=="pr",y("manual").hidden=Y==="pr",y("local").hidden=Y!=="local",y("public").hidden=Y!=="public";for(let e of document.querySelectorAll("[data-mode]"))e.setAttribute("aria-pressed",String(e.dataset.mode===Y));kt()}async function li(){let s=++ye,e=y("target").value.trim(),t=y("caller").value,n=t.trim()?[{file:et,text:t}]:[];j=null,Me="",G="focus";try{let i;if(Y==="pr"){ze=!0,re();let r=await si(y("pr-url").value);if(s!==ye)return;j=r,Xe=!1;return}else if(ri())i={...Js(),workflows:n},cs="snapshot";else if(Y==="public"){let r=y("from").value.trim(),o=y("to").value.trim();if(!e||!bt(r)||!bt(o))throw new Error(P("invalid"));ge(e,!1),ze=!0,re();let[a,l]=await Promise.all([r,o].map(c=>ls(e,c)));if(s!==ye)return;i={before:a,after:l,target:e,workflows:n,label:r+" → "+o},cs="live"}else{let r=y("before").value,o=y("after").value;cs=r===os.before&&o===os.after?"example":"files",i={before:r,after:o,target:e,workflows:n}}j=Vs([Fs(i)]),Xe=!1}catch(i){if(s!==ye)return;Me=i.message}finally{s===ye&&(ze=!1,re())}}function ci(s){let e=s==="codecov"?Js():s==="reusable"?os:null;Te=!!e,y("pr-url").value="",y("target").value=e?.target||"",y("caller").value=e?.workflows[0].text||"",et=e?.workflows[0].file||"workflow.yml",y("from").value=s==="codecov"?Qe[0].tag:"",y("to").value=s==="codecov"?Qe[1].tag:"",y("before").value=s==="reusable"?e.before:"",y("after").value=s==="reusable"?e.after:"",y("caller").scrollTop=0,Ze(),ai(s==="reusable"?"local":"public"),y("sample").value=s,Xe=!1,e?li():re()}async function fi(s,e){if(!e)return;kt();let t=ye;try{if(e.size>Oe)throw new Error(P("size"));let n=new TextDecoder("utf8",{fatal:!0}).decode(await e.arrayBuffer());if(t!==ye)return;y(s).value=n,s==="caller"&&(Te=!1,et=e.name,Ze()),re()}catch{if(t!==ye)return;Me=P("size"),re()}}function ui(s,e){let t=URL.createObjectURL(new Blob([s],{type:"text/plain;charset=utf-8"})),n=document.createElement("a");n.download="usesdelta."+e,n.href=t,n.click(),setTimeout(()=>URL.revokeObjectURL(t),2e3)}y("language").onclick=()=>{F=1-F,oi()};y("sample").onchange=s=>ci(s.target.value);y("open-help").onclick=()=>y("help").showModal();y("close").onclick=()=>y("help").close();y("clear").onclick=()=>{Te=!1,y("caller").value="",et="workflow.yml",Ze(),kt()};y("caller").onscroll=()=>{y("gutter").scrollTop=y("caller").scrollTop};new ResizeObserver(()=>{y("gutter").style.height=y("caller").clientHeight+"px"}).observe(y("caller"));y("pick-pr").onclick=()=>{y("pr-url").value="https://github.com/ddnet/ddnet/pull/7995",kt()};y("compare").onclick=async()=>{await li(),j&&matchMedia("(max-width: 820px)").matches&&document.querySelector(".result").scrollIntoView({block:"start"})};y("view").onclick=()=>{G=G==="focus"?"all":"focus",re()};y("copy").onclick=async()=>{if(!j)return;let s=Xs(j,{format:"markdown",lang:F});try{await navigator.clipboard.writeText(s),y("feedback").textContent=P("copied")}catch{ui(s,"md"),y("feedback").textContent=P("fallback")}};y("save").onclick=()=>ui(Xs(j,{format:"json"}),"json");for(let s of document.querySelectorAll("[data-mode]"))s.onclick=()=>{s.dataset.mode!==Y&&(s.dataset.mode!=="pr"&&Te&&(s.dataset.mode==="local"?!y("before").value:!y("from").value)&&(y("target").value="",y("caller").value="",et="workflow.yml",Te=!1,Ze()),ai(s.dataset.mode),Xe=!1,re())};for(let s of document.querySelectorAll("[data-pick]"))s.onclick=()=>{ii=s.dataset.pick,y("picker").value="",y("picker").click()};y("picker").onchange=s=>fi(ii,s.target.files[0]);for(let s of document.querySelectorAll(".input input[type=text],.input textarea"))s.oninput=()=>{s.id==="caller"&&(Te=!1,Ze()),s.id==="target"&&Te&&(y("caller").value="",et="workflow.yml",Te=!1,Ze()),kt()},s.tagName==="TEXTAREA"&&(s.ondragover=e=>e.preventDefault(),s.ondrop=e=>{e.preventDefault(),fi(s.id,e.dataTransfer.files[0])});oi();ci("codecov");})();
+</script>
+  </body>
+</html>
